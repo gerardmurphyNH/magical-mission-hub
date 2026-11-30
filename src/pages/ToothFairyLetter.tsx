@@ -22,6 +22,7 @@ import {
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import WallStrip from "@/components/WallStrip";
 import ToothFairyLetterSheet from "@/components/ToothFairyLetterSheet";
 import PageSeo from "@/components/PageSeo";
 import {
@@ -1356,6 +1357,7 @@ const ToothFairyLetter = () => {
           </div>
         </section>
 
+        <WallStrip from="tooth-fairy-letter" />
         <RelatedPages
           from="/tooth-fairy-letter"
           links={["/first-tooth-tradition", "/how-much-does-the-tooth-fairy-leave", "/what-to-say-when-child-asks-if-tooth-fairy-is-real", "/letters-to-the-tooth-fairy", "/tooth-fairy-printables", "/coloring-page"]}

@@ -13,6 +13,8 @@ import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import PageSeo from "@/components/PageSeo";
 import LetterheadGenerator from "@/components/LetterheadGenerator";
+import StoryCard from "@/components/StoryCard";
+import { buildAnonymizedBody, tidyClause, withExamples } from "@/lib/wallStories";
 import ShareableLetterCard from "@/components/ShareableLetterCard";
 import { submitLetter, fetchApprovedLetters, type PublicLetter, type LetterType } from "@/lib/letters";
 import { joinWorkshop } from "@/lib/workshop";
@@ -57,13 +59,6 @@ const FAIRY_ACTION_EXAMPLES = [
   "someone who needed a little hope find some",
 ];
 
-// Builds the CORE story only — no name, ever. This is what's stored and shown
-// on the public wall, so a child's name can never leak through the prose itself.
-const buildAnonymizedBody = (type: LetterType, quality: string, reason: string, helpText: string): string =>
-  type === "to"
-    ? `I lost a tooth today. I think the quality inside it is ${quality} - because ${reason}. Please use it to help ${helpText}. I hope it does some good in the world.`
-    : `Thank you for the tooth - I found it safely. When I looked closely, I saw the quality growing inside it: ${quality}. That's exactly what the world needs more of, so I used a little of it to help ${helpText} - a small spark, passed along. I left a little something behind. Not to buy the tooth, but to say thank you, and to keep the good going.`;
-
 // Occasion variants of the "from" letter, opened from the matching printables on
 // /tooth-fairy-letter via ?type=from&occasion=... Wording mirrors those
 // printables. Affects ONLY the client-side personal letter below - the stored
@@ -94,6 +89,8 @@ const buildPersonalBody = (
   occasion: Occasion | null = null,
 ): string => {
   const who = name || "a curious kid";
+  reason = tidyClause(reason);
+  helpText = tidyClause(helpText);
   if (type === "from" && occasion === "first-tooth") {
     return `Dear ${who},\n\nYour very first tooth. I have been waiting for this one.\n\nWhen I looked closely, I saw the quality growing inside it: ${quality}. First teeth hold the most, so I used a little of it to help ${helpText} - a small spark, passed along.\n\nYour first tooth now has a tiny label of its own in my workshop, on the shelf where I keep first teeth.\n\nI left a little something under your pillow. Not to buy your tooth, but to say thank you, and to celebrate how much you are growing.\n\nWith love,\nThe Tooth Fairy`;
   }
@@ -110,15 +107,9 @@ const buildPersonalBody = (
   return `Dear ${who},\n\nThank you for the tooth - I found it safely last night.\n\nWhen I looked closely, I saw the quality growing inside it: ${quality}. That's exactly what the world needs more of, so I used a little of it to help ${helpText} - a small spark, passed along.\n\nI left a little something under your pillow. Not to buy your tooth, but to say thank you, and to help keep the good going.\n\nKeep brushing, keep growing the good inside you, and let's see what good this can do.\n\nWith love,\nThe Tooth Fairy`;
 };
 
-// Example wall entries, shown (labelled "Example") to keep the wall at
-// WALL_MIN_STORIES cards until enough real, moderated stories arrive.
+// Keep the wall at this many cards, topped up with labelled examples, until
+// enough real, moderated stories arrive.
 const WALL_MIN_STORIES = 4;
-const EXAMPLE_LETTERS: { letterType: LetterType; quality: string; cityState?: string; body: string }[] = [
-  { letterType: "to", quality: "Bravery", cityState: "Nashua, NH", body: buildAnonymizedBody("to", "bravery", "I lost my tooth at school and wasn't even scared", "someone who feels nervous") },
-  { letterType: "to", quality: "Kindness", cityState: "Dedham, MA", body: buildAnonymizedBody("to", "kindness", "I helped my little sister when she was sad", "someone who needs a friend today") },
-  { letterType: "from", quality: "Perseverance", body: buildAnonymizedBody("from", "perseverance", "", "someone keep trying instead of giving up") },
-  { letterType: "to", quality: "Curiosity", cityState: "Portland, ME", body: buildAnonymizedBody("to", "curiosity", "I always ask a hundred questions", "someone who wants to learn something new") },
-];
 
 const faqs = [
   {
@@ -612,17 +603,15 @@ const LettersToTheToothFairy = () => {
                           </span>
                         </span>
                       </label>
-                      {wallOptIn && wallPreview && (
-                        <figure className="mt-4 ml-7 rounded-lg bg-background border border-border p-4">
-                          <figcaption className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                      {wallOptIn && wallPreview && letterType && (
+                        <div className="mt-4 ml-7">
+                          <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground mb-2">
                             How it will look on the Wall
-                          </figcaption>
-                          <span className="inline-block text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full mb-2">
-                            {resolvedQuality}
-                          </span>
-                          <blockquote className="text-sm text-foreground/80 leading-relaxed">&ldquo;{wallPreview}&rdquo;</blockquote>
-                          {cityState.trim() && <p className="text-xs text-muted-foreground italic mt-2">{cityState.trim()}</p>}
-                        </figure>
+                          </p>
+                          <StoryCard
+                            story={{ key: "preview", letterType, quality: resolvedQuality, body: wallPreview, cityState: cityState.trim() || null }}
+                          />
+                        </div>
                       )}
                     </div>
                     <label className="flex items-start gap-3 text-sm text-foreground/80 leading-relaxed cursor-pointer">
@@ -663,24 +652,11 @@ const LettersToTheToothFairy = () => {
               <p className="text-center text-muted-foreground">Gathering stories…</p>
             ) : (
               <div className="grid sm:grid-cols-2 gap-4">
-                {letters.map((l) => (
-                  <figure key={l.id} className="magical-card flex flex-col">
-                    <span className="inline-block self-start text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full mb-3">{l.quality}</span>
-                    <blockquote className="text-foreground/80 leading-relaxed flex-1">&ldquo;{l.letter_body}&rdquo;</blockquote>
-                    {l.city_state && <figcaption className="text-sm text-muted-foreground italic mt-3">{l.city_state}</figcaption>}
-                  </figure>
-                ))}
-                {/* Until the wall has a few real stories, fill it out with clearly
-                    labelled examples so it never looks empty or abandoned. */}
-                {EXAMPLE_LETTERS.slice(0, Math.max(0, WALL_MIN_STORIES - letters.length)).map((l, i) => (
-                  <figure key={`example-${i}`} className="magical-card flex flex-col">
-                    <div className="flex items-center gap-2 mb-3 flex-wrap">
-                      <span className="inline-block text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">{l.quality}</span>
-                      <span className="inline-block text-[0.625rem] font-semibold uppercase tracking-wide text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Example</span>
-                    </div>
-                    <blockquote className="text-foreground/80 leading-relaxed flex-1">&ldquo;{l.body}&rdquo;</blockquote>
-                    {l.cityState && <figcaption className="text-sm text-muted-foreground italic mt-3">{l.cityState}</figcaption>}
-                  </figure>
+                {withExamples(
+                  letters.map((l) => ({ key: l.id, letterType: l.letter_type, quality: l.quality, body: l.letter_body, cityState: l.city_state })),
+                  WALL_MIN_STORIES,
+                ).map((story) => (
+                  <StoryCard key={story.key} story={story} />
                 ))}
               </div>
             )}

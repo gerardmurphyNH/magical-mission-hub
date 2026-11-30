@@ -5,6 +5,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import ToothFairyPoll from "@/components/ToothFairyPoll";
+import WallStrip from "@/components/WallStrip";
 import PageSeo from "@/components/PageSeo";
 import ToothFairyCalculator from "@/components/ToothFairyCalculator";
 import { YOUTUBE_CHANNEL_URL } from "@/lib/config";
@@ -499,6 +500,7 @@ const HowMuchDoesTheToothFairyLeave = () => {
           </ul>
         </div>
       </main>
+      <WallStrip from="how-much-does-the-tooth-fairy-leave" />
       <RelatedPages
         from="/how-much-does-the-tooth-fairy-leave"
         links={["/first-tooth-tradition", "/tooth-fairy-letter", "/first-tooth-what-to-do"]}
