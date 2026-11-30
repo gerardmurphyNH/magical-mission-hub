@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import ToothFairyPoll from "@/components/ToothFairyPoll";
 import PageSeo from "@/components/PageSeo";
 import ToothFairyCalculator from "@/components/ToothFairyCalculator";
 import { YOUTUBE_CHANNEL_URL } from "@/lib/config";
@@ -290,6 +291,8 @@ const HowMuchDoesTheToothFairyLeave = () => {
           </p>
           <p className="text-xs text-muted-foreground mt-3">Last updated {LAST_UPDATED}</p>
         </div>
+
+        <ToothFairyPoll page="how-much-does-the-tooth-fairy-leave" className="mb-8" />
 
         <div className="mb-10">
           <ToothFairyCalculator />

@@ -56,12 +56,19 @@ create view public.public_tooth_fairy_stats
     count(*)::int as response_count,
     round(avg(amount)::numeric, 2) as average_amount
   from public.tooth_fairy_survey
+  -- Quick-poll "planning to leave" answers (source 'poll_planning:<page>')
+  -- are guesses, not what families actually left: keep them out of the
+  -- public "what other families reported" numbers.
+  where source not like 'poll_planning:%'
   group by currency, is_first_tooth;
 
 grant select on public.public_tooth_fairy_stats to anon;
 
 revoke select on public.tooth_fairy_survey from anon;
-grant select (currency, is_first_tooth, amount) on public.tooth_fairy_survey to anon;
+-- source is needed for the view's planning filter (security_invoker checks
+-- anon's own column grants). Its values are just "how_much_calculator" or
+-- "poll:<page>" / "poll_planning:<page>", never anything personal.
+grant select (currency, is_first_tooth, amount, source) on public.tooth_fairy_survey to anon;
 
 drop policy if exists "anon can select for stats aggregation" on public.tooth_fairy_survey;
 create policy "anon can select for stats aggregation"

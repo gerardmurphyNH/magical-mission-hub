@@ -277,3 +277,20 @@ declare global {
     onYouTubeIframeAPIReady: () => void;
   }
 }
+
+// ============================================
+// TOOTH FAIRY QUICK POLL TRACKING
+// ============================================
+export const trackPollVote = (
+  page: string,
+  intent: "left" | "planning",
+  currency: string,
+  isFirstTooth: boolean,
+  followUp = false
+): void => {
+  trackEvent("tooth_fairy_poll_vote", { page, intent, currency, is_first_tooth: isFirstTooth, follow_up: followUp });
+};
+
+export const trackPollNextStep = (page: string, destination: string): void => {
+  trackEvent("tooth_fairy_poll_next_step", { page, destination });
+};

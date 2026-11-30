@@ -93,6 +93,75 @@ export interface SurveyStats {
   average_amount: number;
 }
 
+/**
+ * Don't show a "families reported" average until a bucket has this many
+ * answers. At 3, two early $1 first-tooth answers would have put "averaging
+ * $1.00" right under our $10-$15 recommendation.
+ */
+export const MIN_RESPONSES_TO_SHOW = 10;
+
+/** One-tap amounts for the quick poll, in each currency's everyday denominations. */
+export function pollAmounts(currency: Currency): number[] {
+  return currency === "JPY" ? [100, 500, 1000, 2000, 5000] : [1, 2, 5, 10, 20];
+}
+
+/** "$5", "£10", "¥500": whole amounts without the cents formatAmount adds. */
+export function formatWhole(currency: Currency, amount: number): string {
+  const { symbol } = CURRENCIES[currency];
+  return Number.isInteger(amount) ? `${symbol}${amount}` : formatAmount(currency, amount);
+}
+
+/**
+ * Best guess at the visitor's currency from their time zone and language.
+ * Browser-only: call it from an effect, never during render, so the
+ * prerendered HTML (always USD) matches the first client render.
+ */
+export function detectCurrency(): Currency {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const lang = (typeof navigator !== "undefined" && navigator.language) || "";
+    if (tz === "Asia/Tokyo" || lang.startsWith("ja")) return "JPY";
+    if (tz === "Europe/London" || lang === "en-GB") return "GBP";
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Montreal)/.test(tz) || /-CA$/.test(lang)) {
+      return "CAD";
+    }
+    if (tz.startsWith("Europe/")) return "EUR";
+  } catch {
+    // Fall through to USD.
+  }
+  return "USD";
+}
+
+// One "already answered" flag shared by the quick poll and the calculator's
+// "what did you actually leave?" question, so nobody is asked (or counted) twice.
+const ANSWERED_KEY = "wtw_tooth_fairy_survey_answered";
+
+export interface AnsweredInfo {
+  currency: Currency;
+  isFirstTooth: boolean;
+  planning: boolean;
+}
+
+export function readAnswered(): AnsweredInfo | null {
+  try {
+    const raw = window.localStorage.getItem(ANSWERED_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Partial<AnsweredInfo>;
+    if (!v.currency || !(v.currency in CURRENCIES) || typeof v.isFirstTooth !== "boolean") return null;
+    return { currency: v.currency, isFirstTooth: v.isFirstTooth, planning: Boolean(v.planning) };
+  } catch {
+    return null;
+  }
+}
+
+export function markAnswered(info: AnsweredInfo): void {
+  try {
+    window.localStorage.setItem(ANSWERED_KEY, JSON.stringify(info));
+  } catch {
+    // Private mode or blocked storage: worst case someone can answer twice.
+  }
+}
+
 /** Fetch aggregated (never individual) survey stats for one currency + first-tooth bucket. */
 export async function fetchToothFairyStats(
   currency: Currency,
@@ -116,6 +185,12 @@ export interface SurveySubmission {
   childAge?: number;
   /** Hidden anti-spam field — must be empty for real people. */
   honeypot: string;
+  /**
+   * Where the answer came from. Omitted = the calculator. The quick poll sends
+   * "poll:<page>" for amounts actually left and "poll_planning:<page>" for
+   * amounts parents are planning to leave (kept out of the public averages).
+   */
+  source?: string;
 }
 
 /** Submit a "what did you actually leave" answer via the Netlify Function (service role, bypasses RLS). */
@@ -129,6 +204,7 @@ export async function submitToothFairyAmount(s: SurveySubmission): Promise<void>
       isFirstTooth: s.isFirstTooth,
       childAge: s.childAge,
       honeypot: s.honeypot,
+      source: s.source,
     }),
   });
   if (!res.ok) {
