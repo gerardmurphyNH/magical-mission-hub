@@ -52,11 +52,13 @@ function moderationEmailHtml(row: { id: string; letter_type: string; quality: st
       <blockquote style="border-left: 3px solid #C9A227; padding-left: 12px; margin: 16px 0; font-size: 15px; line-height: 1.6;">
         ${escapeHtml(row.letter_body)}
       </blockquote>
-      <div style="margin: 24px 0;">
+      ${row.wall_opt_in ? `<div style="margin: 24px 0;">
         <a href="${approveUrl}" style="display: inline-block; background: #16a34a; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 999px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; margin-right: 10px;">Approve</a>
         <a href="${rejectUrl}" style="display: inline-block; background: #dc2626; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 999px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600;">Reject</a>
       </div>
-      <p style="font-size: 11px; color: #8B6F1A; font-family: system-ui, sans-serif;">Each button opens a quick confirmation page, no login needed. Submission ID: ${row.id}</p>
+      <p style="font-size: 11px; color: #8B6F1A; font-family: system-ui, sans-serif;">Each button opens a quick confirmation page, no login needed. Submission ID: ${row.id}</p>` : `
+      <p style="font-size: 14px; background: #F3F0FF; border-radius: 8px; padding: 10px 12px;"><strong>No action needed.</strong> This family kept their letter private, so it can't go on the Wall. They already have their letter.</p>
+      <p style="font-size: 11px; color: #8B6F1A; font-family: system-ui, sans-serif;">Submission ID: ${row.id}</p>`}
     </div>`;
 }
 
@@ -118,7 +120,9 @@ export default async (req: Request): Promise<Response> => {
       await resend.emails.send({
         from: fromAddress,
         to: moderatorEmail,
-        subject: `New letter to review: ${row.quality} (${row.letter_type === "to" ? "TO" : "FROM"} the Tooth Fairy)`,
+        subject: row.wall_opt_in
+          ? `New letter to review: ${row.quality} (${row.letter_type === "to" ? "TO" : "FROM"} the Tooth Fairy)`
+          : `Private letter, no action needed: ${row.quality} (${row.letter_type === "to" ? "TO" : "FROM"} the Tooth Fairy)`,
         html: moderationEmailHtml(row),
       });
     } catch (e) {
@@ -130,11 +134,20 @@ export default async (req: Request): Promise<Response> => {
         await resend.emails.send({
           from: fromAddress,
           to: row.parent_email,
-          subject: "We received your letter to the Tooth Fairy",
-          html: `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2A2540;">
+          subject: row.wall_opt_in ? "Your story is on its way to the Wall of Stories" : "Thank you for writing to the Tooth Fairy",
+          html: row.wall_opt_in
+            ? `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2A2540;">
             <p>Thank you for sharing your family's story with the Wiggly Tooth Workshop.</p>
-            <p>A person reviews every letter before it's added to our
-            <a href="${siteUrl()}/letters-to-the-tooth-fairy">Wall of Stories</a>. We'll be in touch once it's live.</p>
+            <p>A person at the Workshop reads every story before it goes on the
+            <a href="${siteUrl()}/letters-to-the-tooth-fairy#wall">Wall of Stories</a>, usually within a day or two.
+            We'll email you as soon as yours is up. It's anonymous: the quality, the good it did, and your city
+            if you gave one, never your child's name or your email.</p>
+            <p style="color:#8B6F1A; font-size: 12px;">wigglytoothworkshop.com</p>
+          </div>`
+            : `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2A2540;">
+            <p>Thank you for making a letter with the Wiggly Tooth Workshop.</p>
+            <p>Your letter stays private: it won't appear on the Wall of Stories or anywhere else on the site.
+            If you ever want to write another, <a href="${siteUrl()}/letters-to-the-tooth-fairy">the letter maker is here</a>.</p>
             <p style="color:#8B6F1A; font-size: 12px;">wigglytoothworkshop.com</p>
           </div>`,
         });

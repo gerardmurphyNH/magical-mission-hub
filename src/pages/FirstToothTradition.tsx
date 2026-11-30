@@ -23,6 +23,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import ToothFairyPoll from "@/components/ToothFairyPoll";
+import WallStrip from "@/components/WallStrip";
 import PageSeo from "@/components/PageSeo";
 import { YOUTUBE_VIDEO_URL } from "@/lib/config";
 import { trackEvent } from "@/lib/analytics";
@@ -489,6 +490,7 @@ const FirstToothTradition = () => {
         </section>
       </main>
 
+      <WallStrip from="first-tooth-tradition" />
       <RelatedPages
         from="/first-tooth-tradition"
         links={["/how-much-does-the-tooth-fairy-leave", "/tooth-fairy-letter", "/first-tooth-what-to-do", "/is-the-tooth-fairy-real", "/what-does-the-tooth-fairy-do-with-teeth", "/why-does-the-tooth-fairy-leave-money"]}
