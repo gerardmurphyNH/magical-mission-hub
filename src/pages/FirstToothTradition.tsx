@@ -22,6 +22,7 @@ import {
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import ToothFairyPoll from "@/components/ToothFairyPoll";
 import PageSeo from "@/components/PageSeo";
 import { YOUTUBE_VIDEO_URL } from "@/lib/config";
 import { trackEvent } from "@/lib/analytics";
@@ -267,6 +268,7 @@ const FirstToothTradition = () => {
                 </li>
               ))}
             </ol>
+            <ToothFairyPoll page="first-tooth-tradition" firstTooth className="mt-10" />
           </div>
         </section>
 

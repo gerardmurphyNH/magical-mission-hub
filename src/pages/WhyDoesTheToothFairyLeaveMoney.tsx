@@ -10,6 +10,7 @@ import {
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import ToothFairyPoll from "@/components/ToothFairyPoll";
 import PageSeo from "@/components/PageSeo";
 import { YOUTUBE_VIDEO_URL } from "@/lib/config";
 import { trackCTAClick, trackEvent } from "@/lib/analytics";
@@ -145,6 +146,8 @@ const WhyDoesTheToothFairyLeaveMoney = () => {
             it is now off helping the world.
           </p>
         </div>
+
+        <ToothFairyPoll page="why-does-the-tooth-fairy-leave-money" className="mb-10" />
 
         <div className="space-y-6">
           <h2 className="font-display text-2xl font-bold text-foreground">

@@ -19,6 +19,9 @@ import {
   fetchToothFairyStats,
   submitToothFairyAmount,
   type SurveyStats,
+  MIN_RESPONSES_TO_SHOW,
+  markAnswered,
+  readAnswered,
 } from "@/lib/toothFairySurvey";
 import {
   trackCalculatorCalculate,
@@ -60,6 +63,11 @@ const ToothFairyCalculator = () => {
     if (isFirstTooth === null) return;
     trackCalculatorCalculate(currency, isFirstTooth);
     setPhase("result");
+    // Already answered (here or in the quick poll): don't ask again, just show the average.
+    if (readAnswered()) {
+      setSharePhase("skipped");
+      void loadStats();
+    }
   };
 
   const handleReset = () => {
@@ -100,6 +108,7 @@ const ToothFairyCalculator = () => {
         honeypot,
       });
       trackCalculatorSurveySubmit(currency, isFirstTooth);
+      markAnswered({ currency, isFirstTooth, planning: false });
       await loadStats();
       setSharePhase("done");
     } catch {
@@ -326,7 +335,7 @@ const ToothFairyCalculator = () => {
                   Thanks for sharing! Here's how it compares:
                 </p>
               )}
-              {stats && stats.response_count >= 3 ? (
+              {stats && stats.response_count >= MIN_RESPONSES_TO_SHOW ? (
                 <p className="text-foreground">
                   <strong className="text-primary">{stats.response_count}</strong> families have
                   shared for this combination, averaging{" "}

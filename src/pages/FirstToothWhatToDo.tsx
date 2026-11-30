@@ -10,6 +10,7 @@ import {
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import ToothFairyPoll from "@/components/ToothFairyPoll";
 import PageSeo from "@/components/PageSeo";
 
 const steps = [
@@ -176,6 +177,7 @@ const FirstToothWhatToDo = () => {
                   and the Tooth Fairy is coming to collect it tonight.
                 </p>
               </div>
+              <ToothFairyPoll page="first-tooth-what-to-do" firstTooth initialMode="planning" className="mt-8" />
             </div>
           </section>
 
