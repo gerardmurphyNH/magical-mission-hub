@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Mail, Check } from "lucide-react";
 import { joinWorkshop } from "@/lib/workshop";
 import { trackEvent } from "@/lib/analytics";
+import { optInPrechecked } from "@/lib/consent";
 
 interface EmailItToMeProps {
   /** File stem in /public/downloads, e.g. "tooth-fairy-goodbye-letter". Must be on the function's allowlist. */
@@ -18,8 +19,9 @@ interface EmailItToMeProps {
 /**
  * "Email it to me": most visitors are on phones, and printing from a phone is
  * a pain. This sends them links to the printable so they can print it later.
- * The Workshop opt-in is a separate, unticked box - the email itself is a
- * one-time send, not a signup.
+ * The Workshop opt-in is a separate box (ticked by default only for US
+ * visitors, see lib/consent) - the email itself is a one-time send, not a
+ * signup.
  */
 const EmailItToMe = ({ printable, page, tone = "light", label = "Email it to me to print later", className = "" }: EmailItToMeProps) => {
   const [open, setOpen] = useState(false);
@@ -34,6 +36,7 @@ const EmailItToMe = ({ printable, page, tone = "light", label = "Email it to me 
   const muted = dark ? "text-starlight/75" : "text-muted-foreground";
 
   const openForm = () => {
+    setJoin(optInPrechecked());
     setOpen(true);
     trackEvent("printable_email_open", { printable, page });
   };
@@ -144,7 +147,7 @@ const EmailItToMe = ({ printable, page, tone = "light", label = "Email it to me 
         />
         Also join the Workshop: new stories and printables, sent rarely. Unsubscribe anytime.
       </label>
-      <p className={`mt-1.5 text-xs ${muted}`}>One email with the links. Nothing else unless you tick the box.</p>
+      <p className={`mt-1.5 text-xs ${muted}`}>One email with the links. Nothing else unless the box is ticked.</p>
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
     </form>
   );

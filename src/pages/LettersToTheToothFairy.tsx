@@ -18,6 +18,7 @@ import { buildAnonymizedBody, tidyClause, withExamples } from "@/lib/wallStories
 import ShareableLetterCard from "@/components/ShareableLetterCard";
 import { submitLetter, fetchApprovedLetters, type PublicLetter, type LetterType } from "@/lib/letters";
 import { joinWorkshop } from "@/lib/workshop";
+import { optInPrechecked } from "@/lib/consent";
 import {
   trackCTAClick,
   trackLetterTypeSelect,
@@ -166,6 +167,9 @@ const LettersToTheToothFairy = () => {
   const [cityState, setCityState] = useState("");
   const [email, setEmail] = useState("");
   const [joinMailingList, setJoinMailingList] = useState(false);
+  // Pre-ticked only for US visitors (see lib/consent); after mount, since the
+  // page is prerendered.
+  useEffect(() => setJoinMailingList(optInPrechecked()), []);
   const [consent, setConsent] = useState(false);
   const [wallOptIn, setWallOptIn] = useState(true);
   const [socialFeatureConsent, setSocialFeatureConsent] = useState(false);
@@ -232,7 +236,7 @@ const LettersToTheToothFairy = () => {
     setOccasion(null);
     setQuality(""); setCustomQuality(""); setUseCustom(false);
     setReason(""); setHelpText(""); setFirstName(""); setCityState("");
-    setEmail(""); setJoinMailingList(false); setConsent(false);
+    setEmail(""); setJoinMailingList(optInPrechecked()); setConsent(false);
     setWallOptIn(true); setSocialFeatureConsent(false);
     setSubmitted(null); setStatus("idle"); setError(null);
     hasStartedForm.current = false;

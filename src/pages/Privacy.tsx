@@ -61,8 +61,8 @@ const Privacy = () => {
             </h2>
             <p className="text-muted-foreground leading-relaxed">
               If you use &ldquo;Email it to me&rdquo; on a printable, we send that one email with
-              the links and nothing else. We don&rsquo;t add you to our mailing list unless you
-              tick the box to join. To prevent abuse we keep a scrambled (hashed) version of the
+              the links and nothing else. We only add you to our mailing list if the
+              &ldquo;join the Workshop&rdquo; box is ticked when you send, and you can untick it. To prevent abuse we keep a scrambled (hashed) version of the
               address and a record of which printable was sent, never the address itself. If you
               give your email in the letter maker, we use it to send you a copy of your letter
               and, if you shared it to the Wall of Stories, to tell you when it&rsquo;s published.
