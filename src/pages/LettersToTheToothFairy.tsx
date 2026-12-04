@@ -18,6 +18,7 @@ import { buildAnonymizedBody, tidyClause, withExamples } from "@/lib/wallStories
 import ShareableLetterCard from "@/components/ShareableLetterCard";
 import { submitLetter, fetchApprovedLetters, type PublicLetter, type LetterType } from "@/lib/letters";
 import { joinWorkshop } from "@/lib/workshop";
+import { optInPrechecked } from "@/lib/consent";
 import {
   trackCTAClick,
   trackLetterTypeSelect,
@@ -165,7 +166,10 @@ const LettersToTheToothFairy = () => {
   const [firstName, setFirstName] = useState("");
   const [cityState, setCityState] = useState("");
   const [email, setEmail] = useState("");
-  const [joinMailingList, setJoinMailingList] = useState(true);
+  const [joinMailingList, setJoinMailingList] = useState(false);
+  // Pre-ticked only for US visitors (see lib/consent); after mount, since the
+  // page is prerendered.
+  useEffect(() => setJoinMailingList(optInPrechecked()), []);
   const [consent, setConsent] = useState(false);
   const [wallOptIn, setWallOptIn] = useState(true);
   const [socialFeatureConsent, setSocialFeatureConsent] = useState(false);
@@ -232,7 +236,7 @@ const LettersToTheToothFairy = () => {
     setOccasion(null);
     setQuality(""); setCustomQuality(""); setUseCustom(false);
     setReason(""); setHelpText(""); setFirstName(""); setCityState("");
-    setEmail(""); setJoinMailingList(true); setConsent(false);
+    setEmail(""); setJoinMailingList(optInPrechecked()); setConsent(false);
     setWallOptIn(true); setSocialFeatureConsent(false);
     setSubmitted(null); setStatus("idle"); setError(null);
     hasStartedForm.current = false;
@@ -249,13 +253,18 @@ const LettersToTheToothFairy = () => {
       return setError(letterType === "to" ? "Please fill in how you'd like the Tooth Fairy to use it." : "Please fill in what the Tooth Fairy used it to help.");
     }
     if (letterType === "to" && reason.trim().length < 2) return setError("Please fill in why this quality is there.");
+    if (email.trim() && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim())) {
+      return setError("Please check your email address, or leave it blank.");
+    }
     if (!consent) return setError("Please confirm you're a parent or guardian sharing on your child's behalf.");
     if (Date.now() - mountedAt.current < 2500) return setError("Please take a moment to fill in your letter.");
 
     setStatus("sending");
     try {
       const anonymizedBody = buildAnonymizedBody(letterType, resolvedQuality, reason.trim(), helpText.trim());
+      const personalBody = buildPersonalBody(letterType, firstName.trim(), cityState.trim(), resolvedQuality, reason.trim(), helpText.trim(), letterType === "from" ? occasion : null);
       await submitLetter({
+        printBody: email.trim() ? personalBody : undefined,
         letterType,
         letterBody: anonymizedBody,
         quality: resolvedQuality,
@@ -283,7 +292,7 @@ const LettersToTheToothFairy = () => {
 
       trackLetterSubmitSuccess(letterType, resolvedQuality);
       setSubmitted({
-        personalBody: buildPersonalBody(letterType, firstName.trim(), cityState.trim(), resolvedQuality, reason.trim(), helpText.trim(), letterType === "from" ? occasion : null),
+        personalBody,
         quality: resolvedQuality, reason: reason.trim(), helpText: helpText.trim(),
         firstName: firstName.trim(), cityState: cityState.trim(), wallOptIn,
       });
@@ -561,12 +570,15 @@ const LettersToTheToothFairy = () => {
 
                   <div>
                     <label htmlFor="email" className="block font-display font-semibold text-foreground mb-2">
-                      Your email <span className="font-normal text-muted-foreground text-sm">(optional)</span>
+                      Email me a copy to print later <span className="font-normal text-muted-foreground text-sm">(optional)</span>
                     </label>
-                    <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                      placeholder="So we can let you know when your story is published"
+                    <input id="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
                       className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary" />
-                    <p className="text-xs text-muted-foreground mt-1">Never shown publicly.</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Handy on a phone: we&rsquo;ll email you the finished letter, and let you know if your story goes
+                      on the Wall. Never shown publicly.
+                    </p>
                     {email && (
                       <label className="flex items-center gap-2 mt-2 text-sm text-foreground/80 cursor-pointer">
                         <input type="checkbox" checked={joinMailingList} onChange={(e) => setJoinMailingList(e.target.checked)}

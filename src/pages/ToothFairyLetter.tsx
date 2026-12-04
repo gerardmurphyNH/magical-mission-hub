@@ -25,6 +25,7 @@ import RelatedPages from "@/components/RelatedPages";
 import WallStrip from "@/components/WallStrip";
 import ToothFairyLetterSheet from "@/components/ToothFairyLetterSheet";
 import PageSeo from "@/components/PageSeo";
+import EmailItToMe from "@/components/EmailItToMe";
 import {
   trackToothFairyLetterPdfDownload,
   trackToothFairyLetterImageDownload,
@@ -657,6 +658,9 @@ const ToothFairyLetter = () => {
                 </a>
               </Button>
             </div>
+            <div className="mt-5 flex justify-center">
+              <EmailItToMe printable="tooth-fairy-letter-template" page="letter_hero" tone="dark" label="On your phone? Email the printable to yourself" />
+            </div>
             <p className="mt-4 text-xs text-starlight/70">
               Personalized: you answer a few questions, we write the letter · Printable: fill it in by hand ·
               Both free, no email required
@@ -998,6 +1002,9 @@ const ToothFairyLetter = () => {
                         <ImageIcon className="w-4 h-4" /> Download JPG
                       </a>
                     </Button>
+                  </div>
+                  <div className="mt-3 text-center">
+                    <EmailItToMe printable={v.file} page={`letter_variant_${v.id}`} label="Email it to me" />
                   </div>
                   <p className="mt-3 text-sm text-center">
                     <Link
