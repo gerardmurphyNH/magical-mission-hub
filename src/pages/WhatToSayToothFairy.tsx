@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, Download, ImageIcon, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -11,9 +11,14 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import PageSeo from "@/components/PageSeo";
-import { trackFAQOpen, trackButtonClick } from "@/lib/analytics";
+import { trackFAQOpen, trackButtonClick, trackEvent } from "@/lib/analytics";
 
 const faqs = [
+  {
+    question: "Is there a Tooth Fairy truth letter I can print?",
+    answer:
+      "Yes. Our free printable truth letter is for the day your child is ready to know. It tells them it was never really about the money, or even the teeth: it was about them growing up and the qualities that make them who they are. You fill in the quality you've noticed most and a moment you saw it. Download it as a PDF or JPG on this page.",
+  },
   {
     question: "Should I tell my child the Tooth Fairy is real?",
     answer:
@@ -297,6 +302,80 @@ const WhatToSayToothFairy = () => {
                 gives an older child a new role: not as the person who exposes the secret, but
                 as someone trusted to help protect a little magic for others.
               </p>
+            </div>
+          </section>
+
+          {/* Truth letter */}
+          <section id="truth-letter" className="py-12 md:py-16 bg-background scroll-mt-20">
+            <div className="container px-6 max-w-3xl mx-auto">
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
+                When They&rsquo;re Ready for the Truth: A Letter That Lets Them In on the Secret
+              </h2>
+              <div className="grid md:grid-cols-[1fr_15rem] gap-8 items-start">
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    Some children don&rsquo;t want a conversation. They want something they can keep.
+                    This free printable letter tells the truth the way this whole page does: it was
+                    never really about the money. It wasn&rsquo;t even about the teeth.
+                  </p>
+                  <p>
+                    It was about them growing up, and noticing the qualities that make them who
+                    they are. You fill in the one you&rsquo;ve noticed most and a real moment you
+                    saw it, and leave it where they&rsquo;ll find it.
+                  </p>
+                  <p>
+                    The last line hands the tradition on: the Tooth Fairy lives on in everyone who
+                    uses what is good in them to make the world a little better. Now that includes
+                    your child.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <Button variant="magical" asChild>
+                      <a
+                        href="/downloads/tooth-fairy-secret-letter.pdf"
+                        download="tooth-fairy-secret-letter.pdf"
+                        onClick={() => trackEvent("printable_letter_download", { variant: "secret", format: "pdf", page: "what_to_say" })}
+                      >
+                        <Download className="w-4 h-4" /> Download the letter (PDF)
+                      </a>
+                    </Button>
+                    <Button variant="outline" asChild>
+                      <a
+                        href="/downloads/tooth-fairy-secret-letter.jpg"
+                        download="tooth-fairy-secret-letter.jpg"
+                        onClick={() => trackEvent("printable_letter_download", { variant: "secret", format: "jpg", page: "what_to_say" })}
+                      >
+                        <ImageIcon className="w-4 h-4" /> Image (JPG)
+                      </a>
+                    </Button>
+                  </div>
+                  <p className="text-sm">
+                    Not ready for that yet? There&rsquo;s a{" "}
+                    <Link
+                      to="/tooth-fairy-letter#letter-goodbye"
+                      className="text-primary font-medium hover:underline"
+                      onClick={() => trackEvent("explore_click", { page: "/tooth-fairy-letter", source: "what_to_say_truth_letter" })}
+                    >
+                      goodbye letter for the last tooth
+                    </Link>{" "}
+                    that keeps the magic intact.
+                  </p>
+                </div>
+                <a
+                  href="/downloads/tooth-fairy-secret-letter.jpg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("printable_letter_preview", { variant: "secret", page: "what_to_say" })}
+                >
+                  <img
+                    src="/downloads/tooth-fairy-secret-letter.jpg"
+                    alt="Free printable Tooth Fairy truth letter for when a child asks if the Tooth Fairy is real, telling them it was always about the qualities they grew"
+                    width={1530}
+                    height={1980}
+                    loading="lazy"
+                    className="w-full max-w-[15rem] mx-auto rounded-lg bg-white border border-border shadow-sm hover:-translate-y-0.5 transition-transform"
+                  />
+                </a>
+              </div>
             </div>
           </section>
 

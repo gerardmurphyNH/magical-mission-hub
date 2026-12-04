@@ -218,7 +218,7 @@ const WhyDoesTheToothFairyLeaveMoney = () => {
             <LiteYouTube
               videoId={SHORT_VIDEO_ID}
               title="Why Does the Tooth Fairy Leave Money? - Wiggly Tooth Workshop"
-              onActivate={() => trackEvent("video_play", { location: "why_leave_money_short", video_id: SHORT_VIDEO_ID })}
+              location="why_leave_money_short"
             />
           </div>
 

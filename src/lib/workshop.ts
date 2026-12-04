@@ -1,3 +1,5 @@
+import { trackEvent } from "@/lib/analytics";
+
 export interface JoinWorkshopParams {
   email: string;
   firstName?: string;
@@ -36,5 +38,10 @@ export async function joinWorkshop(params: JoinWorkshopParams): Promise<JoinWork
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || "Something went wrong joining the Workshop.");
   }
-  return res.json();
+  const result = (await res.json()) as JoinWorkshopResult;
+  // One place for the GA4 sign_up key event, so every form that joins the
+  // Workshop (homepage, letter maker, calculator, letter page, teachers)
+  // counts. Re-joins by existing members don't count as new signups.
+  if (result.isNew) trackEvent("sign_up", { method: params.source });
+  return result;
 }

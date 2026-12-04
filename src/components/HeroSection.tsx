@@ -92,7 +92,7 @@ const HeroSection = () => {
                   loads faster. track=true wires GA play/progress/complete. */}
               <LiteYouTube
                 title="The Tooth Fairy's Secret Workshop — Short Film by Wiggly Tooth Workshop"
-                track
+                location="homepage_hero"
               />
               {/* Enjoyed the film? Like + Subscribe nudge */}
               <div className="flex items-center justify-center gap-3 mt-3 flex-wrap">

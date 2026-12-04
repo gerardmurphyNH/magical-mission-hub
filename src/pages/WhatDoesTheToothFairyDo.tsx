@@ -83,8 +83,8 @@ const WhatDoesTheToothFairyDo = () => {
   return (
     <div className="min-h-screen bg-background">
       <PageSeo
-        title="What Does the Tooth Fairy Do With Teeth? | Wiggly Tooth Workshop"
-        description="What does the Tooth Fairy do with teeth, and why does she want them? Find out what really happens after she collects them - and the quiet reason why."
+        title="What Does the Tooth Fairy Do With Teeth? Inside Her Workshop"
+        description="Every lost tooth holds something a child grew, like courage or kindness. Few know what the Tooth Fairy does with it. The mystery is revealed in a short video."
         canonical="https://wigglytoothworkshop.com/what-does-the-tooth-fairy-do-with-teeth"
         jsonLd={{
           "@context": "https://schema.org",
@@ -184,7 +184,7 @@ const WhatDoesTheToothFairyDo = () => {
           <LiteYouTube
             videoId={SHORT_VIDEO_ID}
             title="What Does the Tooth Fairy Actually Do With the Teeth? - Wiggly Tooth Workshop"
-            onActivate={() => trackEvent("video_play", { location: "what_does_tf_do_short", video_id: SHORT_VIDEO_ID })}
+            location="what_does_tf_do_short"
           />
           <p className="text-sm text-muted-foreground text-center mt-3">
             Want the full story?{" "}

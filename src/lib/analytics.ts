@@ -117,9 +117,10 @@ export const trackCTAClick = (location: string): void => {
 // ============================================
 // VIDEO TRACKING
 // ============================================
-export const trackVideoPlay = (videoId: string): void => {
+export const trackVideoPlay = (videoId: string, location?: string): void => {
   trackEvent("video_start", {
     video_id: videoId,
+    ...(location ? { location } : {}),
     video_title: "The Tooth Fairy's Secret Workshop",
   });
 };
