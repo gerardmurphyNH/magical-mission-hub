@@ -16,7 +16,13 @@ interface LetterPayload {
   wallOptIn: boolean;
   socialFeatureConsent: boolean;
   honeypot?: string;
+  /** The finished personalized letter, emailed back to the parent. */
+  printBody?: string;
 }
+
+// One plain address only: no commas, semicolons or angle brackets, so "to"
+// can never become a list of recipients.
+const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
@@ -29,6 +35,8 @@ function validate(body: Partial<LetterPayload>): string | null {
   if (body.fairyAction && body.fairyAction.length > 300) return "Fairy action is too long.";
   if (body.childFirstName && body.childFirstName.length > 40) return "First name is too long.";
   if (body.cityState && body.cityState.length > 80) return "City/state is too long.";
+  if (body.parentEmail && (body.parentEmail.length > 200 || !EMAIL_RE.test(body.parentEmail.trim()))) return "Please enter a valid email address.";
+  if (body.printBody && (typeof body.printBody !== "string" || body.printBody.length > 2500)) return "Letter is too long.";
   if (body.parentConsent !== true) return "Parent consent is required.";
   if (body.honeypot) return "Rejected.";
   return null;
@@ -130,13 +138,33 @@ export default async (req: Request): Promise<Response> => {
     }
 
     if (row.parent_email) {
+      // The finished letter itself, so a parent who made it on a phone can
+      // print it later. Text only (escaped), never an attachment.
+      const printBody = typeof body.printBody === "string" ? body.printBody.trim() : "";
+      const letterBlock = printBody
+        ? `<p>Here's your letter, ready to print. Open this email on a computer and print it, or
+            <a href="${siteUrl()}/letters-to-the-tooth-fairy?type=${row.letter_type}">make it again as a PDF</a>.</p>
+            <div style="border: 2px solid #C9A227; background: #FBF9FF; padding: 28px 26px; margin: 20px 0 28px; font-size: 16px; line-height: 1.8;">
+              ${printBody
+                .split(/\n\n+/)
+                .map((para) => `<p style="margin: 0 0 1em;">${escapeHtml(para).replace(/\n/g, "<br>")}</p>`)
+                .join("")}
+            </div>`
+        : "";
       try {
         await resend.emails.send({
           from: fromAddress,
           to: row.parent_email,
-          subject: row.wall_opt_in ? "Your story is on its way to the Wall of Stories" : "Thank you for writing to the Tooth Fairy",
+          subject: letterBlock
+            ? row.wall_opt_in
+              ? "Your Tooth Fairy letter, and your story is on its way to the Wall"
+              : "Your Tooth Fairy letter, ready to print"
+            : row.wall_opt_in
+              ? "Your story is on its way to the Wall of Stories"
+              : "Thank you for writing to the Tooth Fairy",
           html: row.wall_opt_in
             ? `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2A2540;">
+            ${letterBlock}
             <p>Thank you for sharing your family's story with the Wiggly Tooth Workshop.</p>
             <p>A person at the Workshop reads every story before it goes on the
             <a href="${siteUrl()}/letters-to-the-tooth-fairy#wall">Wall of Stories</a>, usually within a day or two.
@@ -145,6 +173,7 @@ export default async (req: Request): Promise<Response> => {
             <p style="color:#8B6F1A; font-size: 12px;">wigglytoothworkshop.com</p>
           </div>`
             : `<div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #2A2540;">
+            ${letterBlock}
             <p>Thank you for making a letter with the Wiggly Tooth Workshop.</p>
             <p>Your letter stays private: it won't appear on the Wall of Stories or anywhere else on the site.
             If you ever want to write another, <a href="${siteUrl()}/letters-to-the-tooth-fairy">the letter maker is here</a>.</p>

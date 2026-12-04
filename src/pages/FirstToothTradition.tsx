@@ -25,6 +25,7 @@ import RelatedPages from "@/components/RelatedPages";
 import ToothFairyPoll from "@/components/ToothFairyPoll";
 import WallStrip from "@/components/WallStrip";
 import PageSeo from "@/components/PageSeo";
+import EmailItToMe from "@/components/EmailItToMe";
 import { YOUTUBE_VIDEO_URL } from "@/lib/config";
 import { trackEvent } from "@/lib/analytics";
 import LiteYouTube from "@/components/LiteYouTube";
@@ -206,6 +207,9 @@ const FirstToothTradition = () => {
                       Download the Free Tooth Fairy Certificate
                     </a>
                   </Button>
+                </div>
+                <div className="mt-4">
+                  <EmailItToMe printable="first-tooth-keepsake-certificate" page="certificate_hero" tone="dark" label="On your phone? Email it to yourself to print later" />
                 </div>
               </div>
 

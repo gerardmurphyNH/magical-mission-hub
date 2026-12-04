@@ -33,6 +33,8 @@ export interface LetterSubmission {
   socialFeatureConsent: boolean;
   /** Hidden anti-spam field — must be empty for real people. */
   honeypot: string;
+  /** The finished, personalized letter text, emailed to the parent (only sent when they gave an email). */
+  printBody?: string;
 }
 
 /** Fetch approved, wall-opted-in letters for the public gallery. Returns [] if Supabase isn't configured. */
@@ -71,6 +73,7 @@ export async function submitLetter(s: LetterSubmission): Promise<void> {
       wallOptIn: s.wallOptIn,
       socialFeatureConsent: s.socialFeatureConsent,
       honeypot: s.honeypot,
+      printBody: s.printBody?.trim() || undefined,
     }),
   });
   if (!res.ok) {

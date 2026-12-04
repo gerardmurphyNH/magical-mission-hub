@@ -26,7 +26,7 @@ const Privacy = () => {
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6">
           <p className="text-muted-foreground">
-            Last updated: January 2026
+            Last updated: December 2026
           </p>
 
           <section>
@@ -48,9 +48,24 @@ const Privacy = () => {
               How We Store It
             </h2>
             <p className="text-muted-foreground leading-relaxed">
-              Your information is stored securely in a private Google Sheet accessible only
-              to the Wiggly Tooth Workshop team. We do not use third-party marketing platforms
-              or share your data with advertisers.
+              Your information is stored securely in a private database (Supabase) accessible
+              only to the Wiggly Tooth Workshop team, and our emails are sent through Resend, an
+              email delivery service. We do not use third-party marketing platforms or share
+              your data with advertisers.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-display text-xl font-semibold text-foreground mt-8 mb-4">
+              When You Ask Us to Email You a Printable or Letter
+            </h2>
+            <p className="text-muted-foreground leading-relaxed">
+              If you use &ldquo;Email it to me&rdquo; on a printable, we send that one email with
+              the links and nothing else. We don&rsquo;t add you to our mailing list unless you
+              tick the box to join. To prevent abuse we keep a scrambled (hashed) version of the
+              address and a record of which printable was sent, never the address itself. If you
+              give your email in the letter maker, we use it to send you a copy of your letter
+              and, if you shared it to the Wall of Stories, to tell you when it&rsquo;s published.
             </p>
           </section>
 
