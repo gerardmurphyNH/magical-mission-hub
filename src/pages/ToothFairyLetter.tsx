@@ -579,8 +579,21 @@ const ToothFairyLetter = () => {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <div className="flex flex-col lg:flex-row flex-wrap gap-3 justify-center">
               <Button variant="hero" size="xl" asChild>
+                <a
+                  href="/letters-to-the-tooth-fairy?type=from"
+                  onClick={() => trackEvent("explore_click", { page: "/letters-to-the-tooth-fairy", source: "tooth_fairy_letter_hero_personalize" })}
+                >
+                  <Sparkles className="w-5 h-5" />
+                  Personalize It for Me, Free
+                </a>
+              </Button>
+              <Button
+                size="xl"
+                className="bg-starlight text-[#191633] hover:bg-white hover:-translate-y-1 shadow-lg"
+                asChild
+              >
                 <a
                   href="/downloads/tooth-fairy-letter-template.pdf"
                   download="tooth-fairy-letter-template.pdf"
@@ -606,14 +619,9 @@ const ToothFairyLetter = () => {
                 </a>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-starlight/60">
-              Free printable · No email required · Print at home
-            </p>
-            <p className="mt-5 text-starlight/90">
-              Rather not fill it in by hand?{" "}
-              <a href="#personalized-letter" className="font-semibold text-primary underline underline-offset-4 hover:text-starlight">
-                We'll make a personalized letter for you, free
-              </a>
+            <p className="mt-4 text-xs text-starlight/70">
+              Personalized: you answer a few questions, we write the letter · Printable: fill it in by hand ·
+              Both free, no email required
             </p>
             <p className="mt-2 text-sm text-starlight/80">
               Just need a few lines?{" "}

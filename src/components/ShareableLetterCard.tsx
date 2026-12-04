@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { Download, Copy, Check } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Download, Copy, Check, Smartphone, Square } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { YOUTUBE_VIDEO_URL } from "@/lib/config";
 import type { LetterType } from "@/lib/letters";
 
 interface ShareableLetterCardProps {
@@ -15,140 +14,192 @@ interface ShareableLetterCardProps {
   cityState?: string;
 }
 
-const SITE = "wigglytoothworkshop.com";
+type Format = "post" | "story";
+type Platform = "instagram" | "facebook";
+
+const SITE = "https://wigglytoothworkshop.com";
 const HANDLE = "@wigglytoothworkshop";
-const CAPTION_TAGS = `${SITE} · ${HANDLE} · watch the film: ${YOUTUBE_VIDEO_URL}`;
+/**
+ * Printed on the image. Netlify redirects /letters to the letter maker with
+ * utm_source=share_card, so anyone who types it from a shared picture (or taps
+ * it as a Story link sticker) shows up in GA as share-card traffic.
+ */
+const SHORT_LINK = "wigglytoothworkshop.com/letters";
+
+/** Caption link: tagged per platform so GA shows which network sent the visit. */
+const trackedLink = (platform: Platform | "copy") =>
+  `${SITE}/letters-to-the-tooth-fairy?utm_source=${platform}&utm_medium=social&utm_campaign=letter_card`;
+
+// Pixel sizes for each format's on-screen preview. The capture scales them up
+// to 1080px wide: 1080x1350 for a feed post (4:5), 1080x1920 for a Story (9:16).
+// Story padding keeps text out of the top and bottom ~13% that Instagram and
+// Facebook cover with the profile row and the reply bar.
+const LAYOUT: Record<Format, { width: number; aspect: string; pad: string; story: number; minStory: number; quality: number; small: number; link: number; maxChars: number }> = {
+  post: { width: 400, aspect: "4 / 5", pad: "36px 34px 30px", story: 22, minStory: 13, quality: 15, small: 12, link: 15, maxChars: 280 },
+  story: { width: 340, aspect: "9 / 16", pad: "84px 30px 84px", story: 23, minStory: 14, quality: 26, small: 12, link: 15, maxChars: 360 },
+};
 
 const InstagramIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
     <circle cx="12" cy="12" r="4" />
     <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
   </svg>
 );
 const FacebookIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
   </svg>
 );
 
 /**
- * Renders a square, social-ready card built from the structured story template
- * — "My tooth has X in it because Y. Please use it to help Z." — rather than
- * free-form letter text, so every card reads as a clear, shareable statement.
- * The site URL + handle are baked into the image itself (the durable "tag",
- * since Instagram strips links/captions from web shares); the copyable caption
- * additionally tags the site, the handle, and the film.
+ * The social version of a family's letter: a feed post (4:5) or an Instagram /
+ * Facebook Story (9:16), built from the structured story ("My tooth has X in it
+ * because Y. Please use it to help Z.") rather than the full letter.
  *
- * Sharing reality: on mobile the Web Share API hands the actual image to the
- * native sheet, where Instagram and Facebook appear as targets — the real way
- * to post from the web. Instagram has no web-post API, so on desktop we save
- * the image and copy the caption with instructions; Facebook on desktop falls
- * back to a link share of this page.
+ * Every image carries a call to action and a short link back to the site, the
+ * one "tag" that survives being reposted or screenshotted; the caption carries
+ * a UTM-tagged link. GA events: letter_card_view (denominator),
+ * letter_card_format_select, letter_card_share_click, letter_card_share
+ * (native share sheet completed), letter_card_download, letter_caption_copy.
+ *
+ * Sharing reality: Instagram and Facebook ignore text passed in from a website,
+ * so the caption is always copied to the clipboard first. On phones the Web
+ * Share API hands the image to the native sheet. On computers, Instagram gets a
+ * download + caption, and Facebook opens its share dialog for a clickable,
+ * tracked link post.
  */
 const ShareableLetterCard = ({ letterType, quality, reason, helpText, childFirstName, cityState }: ShareableLetterCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLParagraphElement>(null);
+  const [format, setFormat] = useState<Format>("post");
   const [busy, setBusy] = useState(false);
-  // The card is a fixed square with overflow hidden; a long answer used to run
-  // off the bottom of the shared image. Shrink the story text until it fits.
-  const [storyFontSize, setStoryFontSize] = useState(21);
+  const [storyFontSize, setStoryFontSize] = useState(LAYOUT.post.story);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const L = LAYOUT[format];
+  const base = { letter_type: letterType, quality, format };
+
+  useEffect(() => {
+    trackEvent("letter_card_view", { letter_type: letterType, quality });
+    // Once per letter: the share rate is shares / views.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const storyLine =
     letterType === "to"
       ? `My tooth has ${quality} in it${reason ? ` because ${reason}` : ""}. Please use it to help ${helpText}.`
-      : `My tooth held ${quality}. The Tooth Fairy used it to help ${helpText} — keeping the good going.`;
+      : `My tooth held ${quality}. The Tooth Fairy used it to help ${helpText}, keeping the good going.`;
 
   const attribution = [childFirstName, cityState].filter(Boolean).join(" from ");
-  // A square image can't hold two full 300-character answers at a readable size,
-  // so the card shows a trimmed teaser; the letterhead and the caption keep it all.
-  const CARD_STORY_MAX = 280;
+  // The image can't hold two very long answers at a readable size, so it shows
+  // a trimmed teaser; the printable letter and the caption keep every word.
   const cardStory =
-    storyLine.length > CARD_STORY_MAX
-      ? `${storyLine.slice(0, CARD_STORY_MAX).replace(/\s+\S*$/, "")}…`
-      : storyLine;
+    storyLine.length > L.maxChars ? `${storyLine.slice(0, L.maxChars).replace(/\s+\S*$/, "")}…` : storyLine;
 
+  // The card is a fixed shape with overflow hidden: shrink the story text until
+  // everything fits, never below the format's minimum.
   useLayoutEffect(() => {
     const card = cardRef.current;
     const story = storyRef.current;
     if (!card || !story) return;
-    let size = 21;
+    let size = L.story;
     story.style.fontSize = `${size}px`;
-    while (card.scrollHeight > card.clientHeight + 1 && size > 13) {
+    while (card.scrollHeight > card.clientHeight + 1 && size > L.minStory) {
       size -= 1;
       story.style.fontSize = `${size}px`;
     }
     setStoryFontSize(size);
-  }, [cardStory, attribution]);
-  const caption = `${storyLine} 💫 ${CAPTION_TAGS} #ToothFairy #WigglyToothWorkshop #ToothFairyLetter`;
+  }, [cardStory, attribution, format, L.story, L.minStory]);
+
+  const caption = (platform: Platform | "copy") =>
+    `${storyLine} 💫\n\nMake a free Tooth Fairy letter for your child: ${trackedLink(platform)}\n\n${HANDLE} #ToothFairy #ToothFairyLetter #LostTooth #WigglyToothWorkshop`;
+
+  const copyCaption = async (platform: Platform | "copy") => {
+    try {
+      await navigator.clipboard.writeText(caption(platform));
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   const render = async (): Promise<string | null> => {
     const node = cardRef.current;
     if (!node) return null;
     const { toPng } = await import("html-to-image");
-    const pixelRatio = Math.max(1, 1080 / node.offsetWidth);
-    return toPng(node, { pixelRatio, cacheBust: true, backgroundColor: "#191633" });
+    // Exact platform sizes (the preview's fractional height would round to 1918).
+    const ratio = 1080 / node.offsetWidth;
+    return toPng(node, {
+      pixelRatio: 1,
+      canvasWidth: Math.round(node.offsetWidth * ratio),
+      canvasHeight: format === "story" ? 1920 : 1350,
+      cacheBust: true,
+      backgroundColor: "#191633",
+    });
   };
 
+  const fileName = `tooth-fairy-${format}.png`;
   const toFile = async (dataUrl: string): Promise<File> => {
     const blob = await (await fetch(dataUrl)).blob();
-    return new File([blob], "tooth-fairy-story.png", { type: "image/png" });
+    return new File([blob], fileName, { type: "image/png" });
   };
-
   const download = (dataUrl: string) => {
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = "tooth-fairy-story.png";
+    a.download = fileName;
     a.click();
   };
-
   const canShareFiles = (file: File) => {
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     return !!nav.canShare && nav.canShare({ files: [file] });
   };
 
-  const handleInstagram = async () => {
+  const share = async (platform: Platform) => {
     setError(null); setNote(null); setBusy(true);
     try {
       const dataUrl = await render();
       if (!dataUrl) return;
       const file = await toFile(dataUrl);
-      if (canShareFiles(file)) {
-        await (navigator as Navigator).share({ files: [file], text: caption });
-        trackEvent("letter_card_share", { quality, letter_type: letterType, platform: "instagram" });
-      } else {
-        download(dataUrl);
-        await navigator.clipboard?.writeText(caption).catch(() => {});
-        setNote("Image saved and caption copied. Open Instagram, add the image, and paste the caption to post.");
-        trackEvent("letter_card_download", { quality, letter_type: letterType, platform: "instagram" });
-      }
-    } catch {
-      /* share cancelled */
-    } finally {
-      setBusy(false);
-    }
-  };
+      const copiedCaption = await copyCaption(platform);
 
-  const handleFacebook = async () => {
-    setError(null); setNote(null); setBusy(true);
-    try {
-      const dataUrl = await render();
-      if (!dataUrl) return;
-      const file = await toFile(dataUrl);
       if (canShareFiles(file)) {
-        await (navigator as Navigator).share({ files: [file], text: caption });
-        trackEvent("letter_card_share", { quality, letter_type: letterType, platform: "facebook" });
-      } else {
-        await navigator.clipboard?.writeText(caption).catch(() => {});
-        download(dataUrl);
-        setNote("Image downloaded and caption copied. On Facebook, start a new post, attach the image, and paste the caption.");
-        trackEvent("letter_card_share", { quality, letter_type: letterType, platform: "facebook_manual" });
+        trackEvent("letter_card_share_click", { ...base, platform, method: "native" });
+        if (copiedCaption) setNote("Caption copied: paste it in when you post.");
+        await navigator.share({ files: [file] });
+        trackEvent("letter_card_share", { ...base, platform });
+        return;
       }
-    } catch {
-      /* cancelled */
+
+      if (platform === "facebook") {
+        // Desktop: Facebook's share dialog makes a clickable link post to the
+        // site, tagged so GA can see it. The picture is downloaded too, for
+        // anyone who'd rather post the image.
+        trackEvent("letter_card_share_click", { ...base, platform, method: "facebook_dialog" });
+        window.open(
+          `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(trackedLink("facebook"))}`,
+          "fb-share",
+          "width=640,height=560",
+        );
+        download(dataUrl);
+        setNote(
+          `Facebook's share window is open${copiedCaption ? " and the caption is copied" : ""}. Your picture downloaded too, if you'd rather post the image.`,
+        );
+        return;
+      }
+
+      trackEvent("letter_card_share_click", { ...base, platform, method: "download" });
+      download(dataUrl);
+      setNote(
+        format === "story"
+          ? `Story image saved${copiedCaption ? " and caption copied" : ""}. In Instagram, add it to your Story, then add a Link sticker with ${SHORT_LINK}.`
+          : `Image saved${copiedCaption ? " and caption copied" : ""}. Open Instagram, add the image, and paste the caption.`,
+      );
+    } catch (e) {
+      // AbortError = the person closed the share sheet; not an error.
+      if (!(e instanceof DOMException && e.name === "AbortError")) setError("Couldn't make the image. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -160,7 +211,7 @@ const ShareableLetterCard = ({ letterType, quality, reason, helpText, childFirst
       const dataUrl = await render();
       if (!dataUrl) return;
       download(dataUrl);
-      trackEvent("letter_card_download", { quality, letter_type: letterType });
+      trackEvent("letter_card_download", base);
     } catch {
       setError("Couldn't make the image. Please try again.");
     } finally {
@@ -169,54 +220,106 @@ const ShareableLetterCard = ({ letterType, quality, reason, helpText, childFirst
   };
 
   const handleCopyCaption = async () => {
-    try {
-      await navigator.clipboard.writeText(caption);
+    if (await copyCaption("copy")) {
       setCopied(true);
-      trackEvent("letter_caption_copy", { quality, letter_type: letterType });
+      trackEvent("letter_caption_copy", base);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("Couldn't copy. You can select the caption manually.");
+    } else {
+      setError("Couldn't copy the caption. Your browser may have blocked it.");
     }
   };
 
+  const chooseFormat = (f: Format) => {
+    if (f === format) return;
+    setFormat(f);
+    setNote(null);
+    trackEvent("letter_card_format_select", { letter_type: letterType, format: f });
+  };
+
+  const isStory = format === "story";
+
   return (
     <div className="flex flex-col items-center gap-5">
+      {/* Format picker (not part of the image) */}
+      <div role="radiogroup" aria-label="Image shape" className="inline-flex rounded-full border border-border p-1 bg-background">
+        {([
+          ["post", "Post", Square],
+          ["story", "Story", Smartphone],
+        ] as const).map(([f, label, Icon]) => (
+          <button
+            key={f}
+            type="button"
+            role="radio"
+            aria-checked={format === f}
+            onClick={() => chooseFormat(f)}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              format === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* The card (captured to PNG) */}
       <div
         ref={cardRef}
-        className="relative w-full max-w-[400px] aspect-square overflow-hidden flex flex-col justify-between"
+        className="relative w-full overflow-hidden flex flex-col justify-between"
         style={{
+          maxWidth: L.width,
+          aspectRatio: L.aspect,
           background: "linear-gradient(160deg, #221d45 0%, #191633 55%, #12102a 100%)",
-          padding: "40px 36px",
+          padding: L.pad,
           fontFamily: "Georgia, 'Times New Roman', serif",
           color: "#F5F3FF",
         }}
       >
-        {[[12, 18], [82, 12], [68, 30], [26, 72], [90, 66], [46, 88], [8, 54]].map(([l, t], i) => (
+        {[[12, 14], [82, 9], [68, 24], [26, 62], [90, 52], [46, 78], [8, 44], [74, 70]].map(([l, t], i) => (
           <span key={i} style={{ position: "absolute", left: `${l}%`, top: `${t}%`, width: 3, height: 3, borderRadius: "9999px", background: "#FBBF24", opacity: 0.7 }} />
         ))}
+        {isStory && (
+          <span
+            aria-hidden="true"
+            style={{ position: "absolute", right: 30, top: 26, width: 40, height: 40, borderRadius: "9999px", boxShadow: "inset -12px -4px 0 0 #FBBF24", transform: "rotate(-20deg)", opacity: 0.9 }}
+          />
+        )}
+
+        <p style={{ position: "relative", zIndex: 1, fontSize: L.small + 1, letterSpacing: 2, textTransform: "uppercase", color: "#C9C2F0", margin: 0, fontFamily: "system-ui, sans-serif" }}>
+          {letterType === "to" ? "A Letter to the Tooth Fairy" : "A Letter from the Tooth Fairy"}
+        </p>
 
         <div style={{ position: "relative", zIndex: 1 }}>
-          <p style={{ fontSize: 13, letterSpacing: 2, textTransform: "uppercase", color: "#C9C2F0", margin: 0 }}>
-            {letterType === "to" ? "A Letter to the Tooth Fairy" : "A Letter from the Tooth Fairy"}
-          </p>
-        </div>
-
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <p ref={storyRef} style={{ fontSize: storyFontSize, lineHeight: 1.5, margin: "0 0 18px", color: "#F5F3FF" }}>{cardStory}</p>
-          <div style={{ display: "inline-block", background: "rgba(251,191,36,0.16)", border: "1px solid rgba(251,191,36,0.5)", borderRadius: 9999, padding: "5px 14px" }}>
-            <span style={{ fontSize: 13, color: "#FBBF24", fontFamily: "system-ui, sans-serif", fontWeight: 600 }}>
-              The quality: {quality}
-            </span>
-          </div>
+          {isStory ? (
+            <p style={{ fontSize: L.quality, color: "#FBBF24", margin: "0 0 14px", lineHeight: 1.15 }}>{quality}</p>
+          ) : null}
+          <p ref={storyRef} style={{ fontSize: storyFontSize, lineHeight: 1.5, margin: "0 0 16px", color: "#F5F3FF" }}>{cardStory}</p>
+          {!isStory && (
+            <div style={{ display: "inline-block", background: "rgba(251,191,36,0.16)", border: "1px solid rgba(251,191,36,0.5)", borderRadius: 9999, padding: "5px 14px" }}>
+              <span style={{ fontSize: L.quality - 2, color: "#FBBF24", fontFamily: "system-ui, sans-serif", fontWeight: 600 }}>
+                The quality: {quality}
+              </span>
+            </div>
+          )}
           {attribution && (
-            <p style={{ fontSize: 16, margin: "16px 0 0", color: "#C9C2F0", fontStyle: "italic" }}>— {attribution}</p>
+            <p style={{ fontSize: L.small + 4, margin: "14px 0 0", color: "#C9C2F0", fontStyle: "italic" }}>— {attribution}</p>
           )}
         </div>
 
-        <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "system-ui, sans-serif" }}>
-          <span style={{ fontSize: 13, color: "#F5F3FF", fontWeight: 600 }}>{SITE}</span>
-          <span style={{ fontSize: 12, color: "#C9C2F0" }}>{HANDLE}</span>
+        {/* The call to action and link back: the part that brings new families. */}
+        <div
+          style={{
+            position: "relative",
+            zIndex: 1,
+            fontFamily: "system-ui, sans-serif",
+            borderTop: "1px solid rgba(201,194,240,0.25)",
+            paddingTop: 12,
+            textAlign: isStory ? "center" : "left",
+          }}
+        >
+          <p style={{ fontSize: L.small, color: "#C9C2F0", margin: "0 0 3px" }}>Make your child&rsquo;s free Tooth Fairy letter</p>
+          <p style={{ fontSize: L.link, color: "#FBBF24", fontWeight: 700, margin: 0 }}>{SHORT_LINK}</p>
+          {isStory && <p style={{ fontSize: L.small - 1, color: "#C9C2F0", margin: "6px 0 0" }}>{HANDLE}</p>}
         </div>
       </div>
 
@@ -224,21 +327,21 @@ const ShareableLetterCard = ({ letterType, quality, reason, helpText, childFirst
       <div className="flex flex-wrap justify-center gap-3">
         <button
           type="button"
-          onClick={handleInstagram}
+          onClick={() => share("instagram")}
           disabled={busy}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           <InstagramIcon />
-          {busy ? "Preparing…" : "Instagram"}
+          {busy ? "Preparing…" : isStory ? "Instagram Story" : "Instagram"}
         </button>
         <button
           type="button"
-          onClick={handleFacebook}
+          onClick={() => share("facebook")}
           disabled={busy}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1877F2] text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           <FacebookIcon />
-          Facebook
+          {isStory ? "Facebook Story" : "Facebook"}
         </button>
         <button
           type="button"
@@ -259,13 +362,13 @@ const ShareableLetterCard = ({ letterType, quality, reason, helpText, childFirst
         </button>
       </div>
       <p className="text-xs text-muted-foreground text-center max-w-sm">
-        On a phone, tap Instagram or Facebook to post straight from the share
-        menu — that's the real way to post from a website, and where most
-        sharing happens. On a computer, download the image, paste the caption,
-        and post it in the app.
+        {isStory
+          ? `Stories are where most families share. On Instagram, add a Link sticker with ${SHORT_LINK} so friends can make their own.`
+          : "On a phone, Instagram and Facebook open straight from your share menu. On a computer, download the picture and post it in the app."}{" "}
+        Your child&rsquo;s name only appears if you entered it.
       </p>
-      {note && <p className="text-sm text-foreground text-center max-w-sm">{note}</p>}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {note && <p className="text-sm text-foreground text-center max-w-sm" role="status">{note}</p>}
+      {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
     </div>
   );
 };

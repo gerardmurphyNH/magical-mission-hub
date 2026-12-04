@@ -55,6 +55,16 @@
   status = 301
   force = true
 
+# Short link printed on shared letter cards (Instagram/Facebook posts and
+# Stories). It lands on the letter maker tagged as share-card traffic, so GA
+# shows how many families arrive from a shared picture or Story link sticker.
+# 302, not 301: it's a tracking link, not a moved page.
+[[redirects]]
+  from = "/letters"
+  to = "/letters-to-the-tooth-fairy?utm_source=share_card&utm_medium=social&utm_campaign=letter_card"
+  status = 302
+  force = true
+
 # Not-found fallback — URLs without a prerendered file get the generic app shell
 # (an empty #root), and React Router renders the NotFound page (noindex).
 # Every real route has its own prerendered <route>.html, which Netlify serves
