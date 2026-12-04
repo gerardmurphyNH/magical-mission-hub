@@ -11,6 +11,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import PageSeo from "@/components/PageSeo";
+import EmailItToMe from "@/components/EmailItToMe";
 import { trackFAQOpen, trackButtonClick, trackEvent } from "@/lib/analytics";
 
 const faqs = [
@@ -348,6 +349,7 @@ const WhatToSayToothFairy = () => {
                       </a>
                     </Button>
                   </div>
+                  <EmailItToMe printable="tooth-fairy-secret-letter" page="what_to_say_truth_letter" />
                   <p className="text-sm">
                     Not ready for that yet? There&rsquo;s a{" "}
                     <Link
