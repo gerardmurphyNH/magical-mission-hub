@@ -84,7 +84,7 @@ const WhatDoesTheToothFairyDo = () => {
     <div className="min-h-screen bg-background">
       <PageSeo
         title="What Does the Tooth Fairy Do With Teeth? Inside Her Workshop"
-        description="She isn't collecting teeth. She's collecting what grew inside them. See what really happens in her workshop, in a free short film to watch with your child."
+        description="Every lost tooth holds something a child grew, like courage or kindness. Few know what the Tooth Fairy does with it. The mystery is revealed in a short video."
         canonical="https://wigglytoothworkshop.com/what-does-the-tooth-fairy-do-with-teeth"
         jsonLd={{
           "@context": "https://schema.org",

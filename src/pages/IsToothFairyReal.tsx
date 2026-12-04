@@ -169,7 +169,7 @@ const IsToothFairyReal = () => {
     <div className="min-h-screen bg-background">
       <PageSeo
         title="Is the Tooth Fairy Real? Yes, and Here's Why | Wiggly Tooth Workshop"
-        description="Yes. And the real story was never about the money, or even the teeth. It's about what grows inside every tooth, and where she takes it. Watch the free short film."
+        description="Yes - the Tooth Fairy is real. She just works in ways most people never see, and even fewer understand. The mystery is revealed in a short video."
         canonical={PAGE_URL}
         jsonLd={{
           "@context": "https://schema.org",
