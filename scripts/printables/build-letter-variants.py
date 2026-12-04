@@ -200,6 +200,33 @@ VARIANTS = {
         "The Tooth Fairy",
         "wigglytoothworkshop.com · Free to print and use",
     ),
+    # For the day a child asks "Is the Tooth Fairy real?" and is ready for the
+    # truth. Lives on /what-to-say-when-child-asks-if-tooth-fairy-is-real.
+    "tooth-fairy-secret-letter": page(
+        "tooth-fairy-secret-letter",
+        "Tooth Fairy Truth Letter: You're In on the Secret",
+        "From the Tooth Fairy",
+        "Now you're in on the secret",
+        "\n    ".join([
+            greeting(),
+            "<p>You have been asking big questions lately. That is what happens when someone "
+            "is growing up.</p>",
+            "<p>So here is the secret. It was never really about the money. It wasn't even "
+            "about the teeth.</p>",
+            "<p>It was about you. Every tooth you lost meant a little more of you had grown: "
+            "the brave parts, the kind parts, the curious parts. My job was to notice them.</p>",
+            prompt("The quality I noticed most in you is",
+                   "Blank for the quality the parent noticed most"),
+            prompt("I saw it when you", "Blank for a real moment", magic=True),
+            "<p>Those things were never inside your teeth. They are the things that make you, "
+            "you, and they are yours to keep.</p>",
+            "<p>And here is the part only people in on the secret know: the Tooth Fairy never "
+            "really goes away. She lives on in everyone who uses what is good in them to make "
+            "the world a little better. Now that includes you.</p>",
+        ]),
+        "With love, the Tooth Fairy",
+        "wigglytoothworkshop.com · Free to print and use",
+    ),
     "letter-to-the-tooth-fairy-from-child": page(
         "letter-to-the-tooth-fairy-from-child",
         "Letter to the Tooth Fairy (for Kids to Fill In)",

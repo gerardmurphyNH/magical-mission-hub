@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import RelatedPages from "@/components/RelatedPages";
 import PageSeo from "@/components/PageSeo";
 import { YOUTUBE_VIDEO_ID, YOUTUBE_VIDEO_URL } from "@/lib/config";
 import { trackCTAClick, trackEvent } from "@/lib/analytics";
+import { useYouTubeTracking } from "@/hooks/useYouTubeTracking";
 
 const PAGE_URL = "https://wigglytoothworkshop.com/watch";
 const SITE_URL = "https://wigglytoothworkshop.com/";
@@ -87,6 +89,12 @@ const faqs = [
 ];
 
 const Watch = () => {
+  // The film plays in a real iframe here (no click-to-load facade, so Google
+  // sees this as the video's watch page). Hook the YT API to it so a play on
+  // /watch counts the same as a play anywhere else (video_play key event).
+  const playerRef = useRef<HTMLIFrameElement>(null);
+  useYouTubeTracking(playerRef, YOUTUBE_VIDEO_ID, true, { location: "watch_page", playOnFirstStart: true });
+
   return (
     <div className="min-h-screen bg-background">
       <PageSeo
@@ -229,8 +237,9 @@ const Watch = () => {
               style={{ paddingBottom: "56.25%" }}
             >
               <iframe
+                ref={playerRef}
                 className="absolute inset-0 w-full h-full"
-                src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}?rel=0&modestbranding=1&iv_load_policy=3&color=white&origin=https://wigglytoothworkshop.com`}
+                src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}?rel=0&modestbranding=1&iv_load_policy=3&color=white&enablejsapi=1&origin=https://wigglytoothworkshop.com`}
                 title="The Tooth Fairy's Secret Workshop — Short Film by Wiggly Tooth Workshop"
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen

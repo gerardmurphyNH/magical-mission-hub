@@ -190,7 +190,7 @@ const faqs = [
   {
     question: "What should a short Tooth Fairy note say?",
     answer:
-      "Two or three lines is plenty: thank your child for the tooth, name one real quality you found inside it, and hint at where that quality is going next. Written small, in tiny handwriting, it looks like it came from someone very small. There are ready-to-copy short notes on this page for first teeth, everyday teeth, late visits, and the last tooth.",
+      "Two or three lines is plenty: thank your child for the tooth, name one real quality you found inside it, and hint at where that quality is going next. Written small, in tiny handwriting, it looks like it came from someone very small. There are ready-to-copy short notes and messages on this page for first teeth, everyday teeth, teeth lost at school or swallowed, late visits, and the last tooth, plus one-line messages and notes with your child's name.",
   },
   {
     question: "What should the Tooth Fairy write if she forgot to come?",
@@ -202,6 +202,17 @@ const faqs = [
 // Short notes in the Tooth Fairy's voice, grouped by the moment they're for.
 // Each group's heading uses the words parents search with.
 const noteGroups = [
+  {
+    id: "one-line-notes",
+    heading: "Tiny one-line messages",
+    notes: [
+      "Thank you for the tooth. I found something good inside.",
+      "This one was full of courage. I'll put it to good use.",
+      "Your tooth is safe with me. What was inside it is going to help someone.",
+      "I saw kindness in this tooth. I'm not surprised.",
+      "A small tooth, a big heart. Thank you.",
+    ],
+  },
   {
     id: "first-tooth-notes",
     printable: "first-tooth",
@@ -222,6 +233,26 @@ const noteGroups = [
       "I noticed how brave you were this week. I found it in your tooth, too.",
       "This tooth is going somewhere important. I can't tell you where yet.",
       "Keep brushing. The best qualities shine through the cleanest teeth.",
+    ],
+  },
+  {
+    id: "name-notes",
+    heading: "Messages with your child's name (for a boy or a girl)",
+    notes: [
+      "Dear [Name], I looked closely at your tooth tonight. Right in the middle, I found bravery. Thank you for growing it.",
+      "[Name], you have been so patient waiting for this tooth to come out. That patience is in the tooth, and I know just who needs it.",
+      "To [Name]: every tooth tells me something about the person who grew it. Yours told me you are kind, even when nobody is watching.",
+      "[Name] - I'm keeping this tooth somewhere special. Not because it's a tooth, but because of what you grew inside it.",
+    ],
+  },
+  {
+    id: "unusual-notes",
+    heading: "When the tooth came out at school, in an apple, or got swallowed",
+    notes: [
+      "Losing a tooth at school takes courage. You came home with a story and a gap, and I came for both.",
+      "I heard your tooth came out in an apple. The best teeth always pick an interesting way to leave.",
+      "Don't worry about the tooth you swallowed. The tooth isn't the part I collect. The good stuff inside it found its way to me.",
+      "A tooth that comes out at the dentist is a brave tooth. I could tell the moment I picked it up.",
     ],
   },
   {
@@ -282,6 +313,13 @@ const letterVariants = [
     blurb: "For the last baby tooth: a warm send-off that tells your child the good things they grew are theirs to keep.",
     file: "tooth-fairy-goodbye-letter",
     alt: "Free printable Tooth Fairy goodbye letter for a child's last baby tooth, with blanks for the quality she will remember most",
+  },
+  {
+    id: "secret",
+    heading: "Tooth Fairy Truth Letter: You're In on the Secret",
+    blurb: "For the day they ask if she's real: it was never about the money, or even the teeth. It was about them growing up, and the good they carry forward.",
+    file: "tooth-fairy-secret-letter",
+    alt: "Free printable Tooth Fairy truth letter for when a child asks if the Tooth Fairy is real, telling them it was always about the qualities they grew",
   },
   {
     id: "late",
@@ -918,7 +956,8 @@ const ToothFairyLetter = () => {
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 Letters for the moments families ask about most: the very first tooth, the
-                last one, the night she ran late, and a letter for your child to write to her.
+                last one, the day they ask if she&rsquo;s real, the night she ran late, and a
+                letter for your child to write to her.
               </p>
             </div>
             <div className="grid gap-6 sm:grid-cols-2">
@@ -1212,14 +1251,46 @@ const ToothFairyLetter = () => {
               Short Tooth Fairy Notes and Messages
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-3">
-              Not every visit needs a full letter. Sometimes a few lines on a small scrap of
-              paper is exactly right. Copy any of these, swap in a quality you have actually
-              seen growing in your child, and leave it under the pillow.
+              Not every visit needs a full letter. Sometimes a short message from the Tooth
+              Fairy, a few lines on a small scrap of paper, is exactly right. Copy any of these
+              Tooth Fairy notes, swap in a quality you have actually seen growing in your child,
+              and leave it under the pillow.
             </p>
-            <p className="text-muted-foreground leading-relaxed mb-10">
+            <p className="text-muted-foreground leading-relaxed mb-8">
               One tip: write small. A note in tiny handwriting looks like it came from someone
               very small.
             </p>
+
+            <div className="rounded-2xl border border-border bg-card p-6 mb-10">
+              <h3 className="font-display text-xl font-semibold text-foreground mb-3">
+                Tooth Fairy note ideas: what to write
+              </h3>
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                The notes children keep for years tend to do three small things:
+              </p>
+              <ol className="list-decimal pl-5 space-y-2 text-foreground/80 leading-relaxed">
+                <li>
+                  <strong>Thank them for the tooth.</strong> One line is enough.
+                </li>
+                <li>
+                  <strong>Name one real quality you found inside it.</strong> Courage, patience,
+                  kindness, curiosity. Pick one you actually saw this week, so it lands as true.
+                </li>
+                <li>
+                  <strong>Hint at where it's going.</strong> &ldquo;Someone out there needs some
+                  tonight&rdquo; leaves a little mystery behind.
+                </li>
+              </ol>
+              <p className="text-muted-foreground leading-relaxed mt-4">
+                That last part is the secret of the whole tradition: the Tooth Fairy isn&rsquo;t
+                after the tooth. She&rsquo;s after what grew inside it. If you want the full story
+                behind that, it&rsquo;s{" "}
+                <Link to="/what-does-the-tooth-fairy-do-with-teeth" className="text-primary font-medium hover:underline">
+                  what the Tooth Fairy does with the teeth
+                </Link>
+                .
+              </p>
+            </div>
 
             <div className="space-y-10">
               {noteGroups.map((group) => (

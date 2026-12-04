@@ -37,6 +37,8 @@ export const trackSignupSuccess = (virtue?: string): void => {
     currency: "USD",
     value: 1, // Assign a value for conversion tracking
   });
+  // sign_up is the GA4 key event for Workshop signups (already marked in GA)
+  trackEvent("sign_up", { method: "workshop_form" });
   // Also track as custom event for backwards compatibility
   trackEvent("signup_success", {
     virtue: virtue || "none",
@@ -117,9 +119,10 @@ export const trackCTAClick = (location: string): void => {
 // ============================================
 // VIDEO TRACKING
 // ============================================
-export const trackVideoPlay = (videoId: string): void => {
+export const trackVideoPlay = (videoId: string, location?: string): void => {
   trackEvent("video_start", {
     video_id: videoId,
+    ...(location ? { location } : {}),
     video_title: "The Tooth Fairy's Secret Workshop",
   });
 };
@@ -170,6 +173,7 @@ export const trackTeacherBundleDownload = (): void => {
 
 export const trackTeacherSignupSubmit = (): void => {
   trackEvent("teacher_signup_submit");
+  trackEvent("sign_up", { method: "teacher_form" });
 };
 
 export const trackTeacherResourcesPageClick = (location: string): void => {

@@ -381,7 +381,7 @@ const FirstToothTradition = () => {
 
             <LiteYouTube
               title="The Tooth Fairy's Secret Workshop — Short Film by Wiggly Tooth Workshop"
-              onActivate={() => trackEvent("video_play", { location: "first_tooth" })}
+              location="first_tooth"
               className="mb-6"
             />
             <p className="text-center text-muted-foreground">

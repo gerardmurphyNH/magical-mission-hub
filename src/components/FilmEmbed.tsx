@@ -38,7 +38,7 @@ const FilmEmbed = ({
       )}
       <LiteYouTube
         title="The Tooth Fairy's Secret Workshop - Short Film by Wiggly Tooth Workshop"
-        onActivate={() => trackEvent("video_play", { location })}
+        location={location}
         className="mb-4"
       />
       <a

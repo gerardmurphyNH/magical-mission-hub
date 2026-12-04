@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { YOUTUBE_VIDEO_ID } from "@/lib/config";
-import { trackVideoPlay, trackVideoProgress, trackVideoComplete } from "@/lib/analytics";
+import { trackEvent } from "@/lib/analytics";
+import { useYouTubeTracking } from "@/hooks/useYouTubeTracking";
 
 interface LiteYouTubeProps {
   /** YouTube video id (defaults to the film) */
   videoId?: string;
   /** Accessible title / thumbnail alt */
   title: string;
-  /** Wire GA play/progress/complete tracking via the YT IFrame API */
+  /** Wire GA start/progress/complete tracking via the YT IFrame API (on by default) */
   track?: boolean;
+  /** GA label for where this player sits; defaults to the page path */
+  location?: string;
   /** Fired once, when the viewer clicks to load the player */
   onActivate?: () => void;
   /** Extra classes on the 16:9 container */
@@ -29,67 +32,21 @@ interface LiteYouTubeProps {
 const LiteYouTube = ({
   videoId = YOUTUBE_VIDEO_ID,
   title,
-  track = false,
+  track = true,
+  location,
   onActivate,
   className = "",
 }: LiteYouTubeProps) => {
   const [activated, setActivated] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const playerRef = useRef<ReturnType<typeof window.YT.Player> | null>(null);
-  const milestoneTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const trackedMilestonesRef = useRef(new Set<number>());
+  const where = location ?? (typeof window !== "undefined" ? window.location.pathname : "unknown");
 
-  useEffect(() => {
-    if (!activated || !track) return;
-
-    const initPlayer = () => {
-      if (!iframeRef.current || !window.YT?.Player) return;
-      playerRef.current = new window.YT.Player(iframeRef.current, {
-        events: {
-          onStateChange: (event) => {
-            const { PLAYING, PAUSED, ENDED, BUFFERING } = window.YT.PlayerState;
-            if (event.data === PLAYING) {
-              trackVideoPlay(videoId);
-              if (milestoneTimerRef.current) clearInterval(milestoneTimerRef.current);
-              milestoneTimerRef.current = setInterval(() => {
-                const p = playerRef.current;
-                if (!p?.getCurrentTime || !p?.getDuration) return;
-                const pct = Math.round((p.getCurrentTime() / p.getDuration()) * 100);
-                for (const m of [25, 50, 75] as const) {
-                  if (pct >= m && !trackedMilestonesRef.current.has(m)) {
-                    trackedMilestonesRef.current.add(m);
-                    trackVideoProgress(videoId, m);
-                  }
-                }
-              }, 5000);
-            } else if (event.data === ENDED) {
-              trackVideoComplete(videoId);
-              if (milestoneTimerRef.current) clearInterval(milestoneTimerRef.current);
-            } else if (event.data === PAUSED || event.data === BUFFERING) {
-              if (milestoneTimerRef.current) clearInterval(milestoneTimerRef.current);
-            }
-          },
-        },
-      });
-    };
-
-    if (window.YT?.Player) {
-      initPlayer();
-    } else {
-      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(script);
-      }
-      window.onYouTubeIframeAPIReady = initPlayer;
-    }
-
-    return () => {
-      if (milestoneTimerRef.current) clearInterval(milestoneTimerRef.current);
-    };
-  }, [activated, track, videoId]);
+  useYouTubeTracking(iframeRef, videoId, activated && track, { location: where });
 
   const handleActivate = () => {
+    // The click that loads the player is the "someone chose to watch" moment,
+    // and it's the same event on every page (GA key event: video_play).
+    trackEvent("video_play", { location: where, video_id: videoId });
     onActivate?.();
     setActivated(true);
   };
