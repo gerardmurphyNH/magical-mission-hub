@@ -119,8 +119,13 @@
     @apply border-border;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Mouse devices only. On phones this also animates the scroll Safari does
+     when the keyboard opens, which can stop short and leave the field being
+     typed in off screen. Buttons that ask for a smooth scroll still get one. */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   /* Larger screens: grow the root size smoothly from 16px at 1280px wide,
