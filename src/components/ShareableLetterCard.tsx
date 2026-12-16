@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Download, Copy, Check, Smartphone, Square } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import type { LetterType } from "@/lib/letters";
+import { tidyQuality } from "@/lib/wallStories";
 import { usePrerenderedPng } from "@/hooks/usePrerenderedPng";
 import { canShareFile, downloadBlob, errorName, isAbort, isTouchDevice, saveFile } from "@/lib/saveFile";
 
@@ -99,8 +100,8 @@ const ShareableLetterCard = ({ letterType, quality, letterBody, reason, helpText
 
   const storyLine =
     letterType === "to"
-      ? `My tooth has ${quality} in it${reason ? ` because ${reason}` : ""}. Please use it to help ${helpText}.`
-      : `My tooth held ${quality}. The Tooth Fairy used it to help ${helpText}, keeping the good going.`;
+      ? `My tooth has ${tidyQuality(quality)} in it${reason ? ` because ${reason}` : ""}. Please use it to help ${helpText}.`
+      : `My tooth held ${tidyQuality(quality)}. The Tooth Fairy used it to help ${helpText}, keeping the good going.`;
 
   const paragraphs = letterBody.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
 

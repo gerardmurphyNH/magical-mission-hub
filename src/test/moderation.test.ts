@@ -181,7 +181,9 @@ describe("submit-letter: moderator email shows the wall opt-in", () => {
     expect((await submit(false)).status).toBe(200);
     const html = db.emails[0].html;
     expect(html).toContain("family opted OUT");
-    expect(html).toContain("confirmation page");
+    // Private letters have nothing to approve, so no buttons.
+    expect(html).toContain("No action needed");
+    expect(html).not.toContain("confirmation page");
   });
 
   it("flags an opted-in family in the email", async () => {
