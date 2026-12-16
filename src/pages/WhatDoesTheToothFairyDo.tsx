@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import PageFaqs from "@/components/PageFaqs";
 import PageSeo from "@/components/PageSeo";
 import LiteYouTube from "@/components/LiteYouTube";
 import YourToothPicker from "@/components/YourToothPicker";
@@ -22,7 +23,7 @@ const faqs = [
   {
     question: "Why does the Tooth Fairy want teeth and not something else?",
     answer:
-      "Because teeth are the only part of you that falls off on its own, at just the right time, carrying everything you've grown so far. Hair grows too fast. Fingernails don't hold memories the same way. A tooth that's been growing for years holds years.",
+      "Because a baby tooth is with you for years, through first days of school and first brave moments, and then lets go at just the right time. A tooth that has been there for all of that holds all of that.",
   },
   {
     question: "Does the Tooth Fairy take adult teeth too?",
@@ -329,6 +330,8 @@ const WhatDoesTheToothFairyDo = () => {
             world can use.
           </p>
         </div>
+
+        <PageFaqs faqs={faqs} />
 
         <FilmCTA />
 

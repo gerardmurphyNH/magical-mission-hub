@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
+import PageFaqs from "@/components/PageFaqs";
 import PageSeo from "@/components/PageSeo";
 import FilmEmbed from "@/components/FilmEmbed";
 import { trackCTAClick } from "@/lib/analytics";
@@ -47,7 +48,7 @@ const forParentsJsonLd = {
     {
       "@type": "Article",
       datePublished: "2026-06-01",
-      dateModified: "2026-08-26",
+      dateModified: "2026-12-16",
       headline: "How to Answer When Your Child Asks About the Tooth Fairy",
       description:
         "Warm, practical guidance for parents on how to answer when a child asks about the Tooth Fairy - including how to handle the moment doubt begins, while keeping the wonder.",
@@ -314,6 +315,10 @@ const ForParents = () => {
             ))}
           </ol>
         </section>
+
+        <div className="mb-12">
+          <PageFaqs faqs={parentFaqs} heading="Questions parents ask" />
+        </div>
 
         {/* Workshop CTA */}
         <div className="magical-card text-center">

@@ -77,7 +77,7 @@ const WhyDoesTheToothFairyLeaveMoney = () => {
             {
               "@type": "Article",
               datePublished: "2026-06-26",
-              dateModified: "2026-08-22",
+              dateModified: "2026-12-16",
               headline: "Why Does the Tooth Fairy Leave Money?",
               description:
                 "The money the Tooth Fairy leaves isn't a payment - it's a thank-you for the quality a child grew inside their tooth.",
@@ -347,7 +347,7 @@ const WhyDoesTheToothFairyLeaveMoney = () => {
       </main>
       <RelatedPages
         from="/why-does-the-tooth-fairy-leave-money"
-        links={["/how-much-does-the-tooth-fairy-leave", "/first-tooth-tradition", "/what-to-say-when-child-asks-if-tooth-fairy-is-real"]}
+        links={["/how-much-does-the-tooth-fairy-leave", "/for-parents", "/what-to-say-when-child-asks-if-tooth-fairy-is-real"]}
       />
       <Footer />
     </div>

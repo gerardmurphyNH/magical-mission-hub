@@ -56,8 +56,8 @@ const WhatToSayToothFairy = () => {
   return (
     <>
       <PageSeo
-        title="What to Say When a Child Asks If the Tooth Fairy Is Real | Wiggly Tooth Workshop"
-        description="What do you say when your child asks if the Tooth Fairy is real? Gentle, honest scripts by age that answer the question without making growing up feel like a loss."
+        title="Child Asking If the Tooth Fairy Is Real? What to Say"
+        description="Word-for-word answers for little ones, for older kids who suspect, and for the one who is ready to know, plus a free letter that lets them in on the secret."
         canonical="https://wigglytoothworkshop.com/what-to-say-when-child-asks-if-tooth-fairy-is-real"
         jsonLd={{
           "@context": "https://schema.org",
@@ -82,7 +82,7 @@ const WhatToSayToothFairy = () => {
             {
               "@type": "Article",
               datePublished: "2026-06-01",
-              dateModified: "2026-11-23",
+              dateModified: "2026-12-16",
               headline: "What to Say When Your Child Asks If the Tooth Fairy Is Real",
               url: "https://wigglytoothworkshop.com/what-to-say-when-child-asks-if-tooth-fairy-is-real",
               author: { "@type": "Organization", name: "Wiggly Tooth Workshop" },
@@ -544,7 +544,7 @@ const WhatToSayToothFairy = () => {
         </main>
         <RelatedPages
           from="/what-to-say-when-child-asks-if-tooth-fairy-is-real"
-          links={["/tooth-fairy-letter", "/why-does-the-tooth-fairy-leave-money", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real", "/tooth-fairy-printables", "/coloring-page"]}
+          links={["/tooth-fairy-letter", "/why-does-the-tooth-fairy-leave-money", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real", "/for-parents", "/coloring-page"]}
         />
         <Footer />
       </div>
