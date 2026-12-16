@@ -57,7 +57,7 @@ const WhatToSayToothFairy = () => {
     <>
       <PageSeo
         title="Child Asking If the Tooth Fairy Is Real? What to Say"
-        description="Word-for-word answers for little ones, for older kids who suspect, and for the one who is ready to know, plus a free letter that lets them in on the secret."
+        description="What to say when your child asks if the Tooth Fairy is real: the words for little ones, for kids who suspect, and a free letter for when they're ready to know."
         canonical="https://wigglytoothworkshop.com/what-to-say-when-child-asks-if-tooth-fairy-is-real"
         jsonLd={{
           "@context": "https://schema.org",
@@ -544,7 +544,7 @@ const WhatToSayToothFairy = () => {
         </main>
         <RelatedPages
           from="/what-to-say-when-child-asks-if-tooth-fairy-is-real"
-          links={["/tooth-fairy-letter", "/why-does-the-tooth-fairy-leave-money", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real", "/for-parents", "/coloring-page"]}
+          links={["/tooth-fairy-letter", "/why-does-the-tooth-fairy-leave-money", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real", "/for-parents", "/tooth-fairy-printables"]}
         />
         <Footer />
       </div>
