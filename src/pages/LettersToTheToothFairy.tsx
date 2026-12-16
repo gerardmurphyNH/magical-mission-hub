@@ -14,7 +14,8 @@ import RelatedPages from "@/components/RelatedPages";
 import PageSeo from "@/components/PageSeo";
 import LetterheadGenerator from "@/components/LetterheadGenerator";
 import StoryCard from "@/components/StoryCard";
-import { buildAnonymizedBody, tidyClause, withExamples } from "@/lib/wallStories";
+import SentenceBlank from "@/components/SentenceBlank";
+import { buildAnonymizedBody, tidyHelp, tidyQuality, tidyReason, withExamples } from "@/lib/wallStories";
 import ShareableLetterCard from "@/components/ShareableLetterCard";
 import { submitLetter, fetchApprovedLetters, type PublicLetter, type LetterType } from "@/lib/letters";
 import { joinWorkshop } from "@/lib/workshop";
@@ -90,8 +91,9 @@ const buildPersonalBody = (
   occasion: Occasion | null = null,
 ): string => {
   const who = name || "a curious kid";
-  reason = tidyClause(reason);
-  helpText = tidyClause(helpText);
+  quality = tidyQuality(quality);
+  reason = tidyReason(reason, name);
+  helpText = tidyHelp(helpText, name);
   if (type === "from" && occasion === "first-tooth") {
     return `Dear ${who},\n\nYour very first tooth. I have been waiting for this one.\n\nWhen I looked closely, I saw the quality growing inside it: ${quality}. First teeth hold the most, so I used a little of it to help ${helpText} - a small spark, passed along.\n\nYour first tooth now has a tiny label of its own in my workshop, on the shelf where I keep first teeth.\n\nI left a little something under your pillow. Not to buy your tooth, but to say thank you, and to celebrate how much you are growing.\n\nWith love,\nThe Tooth Fairy`;
   }
@@ -102,8 +104,10 @@ const buildPersonalBody = (
     return `Dear ${who},\n\nI'm sorry I'm late. There were more teeth than stars last night, and I wanted to give yours the time it deserved.\n\nWhen I finally looked closely, I saw the quality growing inside it: ${quality}. So I used a little of it to help ${helpText} - a small spark, passed along.\n\nThank you for being so patient. Patience is a quality too, and I noticed yours.\n\nI left a little something as a thank-you, for the tooth and for the wait.\n\nWith love,\nThe Tooth Fairy`;
   }
   if (type === "to") {
-    const from = cityState ? `, and I'm from ${cityState}` : "";
-    return `Dear Tooth Fairy,\n\nI lost a tooth today. My name is ${who}${from}.\n\nI think the quality inside my tooth is ${quality} - because ${reason}.\n\nPlease use my tooth to help ${helpText}.\n\nI hope it does some good in the world.\n\nLove,\n${who}`;
+    const intro = name
+      ? ` My name is ${name}${cityState ? `, and I'm from ${cityState}` : ""}.`
+      : cityState ? ` I'm from ${cityState}.` : "";
+    return `Dear Tooth Fairy,\n\nI lost a tooth today.${intro}\n\nI think the quality inside my tooth is ${quality} - because ${reason}.\n\nPlease use my tooth to help ${helpText}.\n\nI hope it does some good in the world.\n\nLove,\n${who}`;
   }
   return `Dear ${who},\n\nThank you for the tooth - I found it safely last night.\n\nWhen I looked closely, I saw the quality growing inside it: ${quality}. That's exactly what the world needs more of, so I used a little of it to help ${helpText} - a small spark, passed along.\n\nI left a little something under your pillow. Not to buy your tooth, but to say thank you, and to help keep the good going.\n\nKeep brushing, keep growing the good inside you, and let's see what good this can do.\n\nWith love,\nThe Tooth Fairy`;
 };
@@ -214,7 +218,7 @@ const LettersToTheToothFairy = () => {
   // parents can see, before sending, that no name is in it.
   const wallPreview =
     letterType && resolvedQuality && helpText.trim().length >= 4 && (letterType === "from" || reason.trim().length >= 2)
-      ? buildAnonymizedBody(letterType, resolvedQuality, reason.trim(), helpText.trim())
+      ? buildAnonymizedBody(letterType, resolvedQuality, reason, helpText, firstName)
       : null;
 
   const chooseType = (type: LetterType) => {
@@ -261,16 +265,21 @@ const LettersToTheToothFairy = () => {
 
     setStatus("sending");
     try {
-      const anonymizedBody = buildAnonymizedBody(letterType, resolvedQuality, reason.trim(), helpText.trim());
-      const personalBody = buildPersonalBody(letterType, firstName.trim(), cityState.trim(), resolvedQuality, reason.trim(), helpText.trim(), letterType === "from" ? occasion : null);
+      // Tidied once here, so the letter, the Wall, the share caption and the
+      // stored answers all use the same words.
+      const name = firstName.trim();
+      const cleanReason = tidyReason(reason, name);
+      const cleanHelp = tidyHelp(helpText, name);
+      const anonymizedBody = buildAnonymizedBody(letterType, resolvedQuality, cleanReason, cleanHelp, name);
+      const personalBody = buildPersonalBody(letterType, name, cityState.trim(), resolvedQuality, cleanReason, cleanHelp, letterType === "from" ? occasion : null);
       await submitLetter({
         printBody: email.trim() ? personalBody : undefined,
         letterType,
         letterBody: anonymizedBody,
         quality: resolvedQuality,
-        reason: letterType === "to" ? reason.trim() : undefined,
-        helpCause: letterType === "to" ? helpText.trim() : undefined,
-        fairyAction: letterType === "from" ? helpText.trim() : undefined,
+        reason: letterType === "to" ? cleanReason : undefined,
+        helpCause: letterType === "to" ? cleanHelp : undefined,
+        fairyAction: letterType === "from" ? cleanHelp : undefined,
         childFirstName: firstName,
         cityState,
         parentEmail: email,
@@ -293,7 +302,7 @@ const LettersToTheToothFairy = () => {
       trackLetterSubmitSuccess(letterType, resolvedQuality);
       setSubmitted({
         personalBody,
-        quality: resolvedQuality, reason: reason.trim(), helpText: helpText.trim(),
+        quality: resolvedQuality, reason: cleanReason, helpText: cleanHelp,
         firstName: firstName.trim(), cityState: cityState.trim(), wallOptIn,
       });
       setStatus("done");
@@ -303,21 +312,6 @@ const LettersToTheToothFairy = () => {
       setError("Something went wrong sending your letter. Please try again in a moment.");
     }
   };
-
-  const exampleChips = (options: string[], onPick: (v: string) => void) => (
-    <div className="flex flex-wrap gap-2 mt-2">
-      {options.map((opt) => (
-        <button
-          key={opt}
-          type="button"
-          onClick={() => onPick(opt)}
-          className="text-xs px-2.5 py-1 rounded-full border border-border text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors text-left"
-        >
-          {opt}
-        </button>
-      ))}
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -524,28 +518,28 @@ const LettersToTheToothFairy = () => {
                   </div>
 
                   {letterType === "to" && (
-                    <div>
-                      <label htmlFor="reason" className="block font-display font-semibold text-foreground mb-2">
-                        Because…
-                      </label>
-                      <textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={300}
-                        placeholder="Why is this quality inside the tooth?"
-                        className="w-full rounded-lg border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary leading-relaxed" />
-                      <p className="text-xs text-muted-foreground mt-1.5">Need an idea? Try one:</p>
-                      {exampleChips(REASON_EXAMPLES, setReason)}
-                    </div>
+                    <SentenceBlank
+                      title="Why is it in there? Finish the sentence."
+                      leadIn={`I think the quality inside my tooth is ${tidyQuality(resolvedQuality) || "special"} - because`}
+                      after="."
+                      value={reason}
+                      onChange={setReason}
+                      finished={tidyReason(reason, firstName)}
+                      placeholder="I was scared but I did it anyway"
+                      examples={REASON_EXAMPLES}
+                    />
                   )}
 
-                  <div>
-                    <label htmlFor="helpText" className="block font-display font-semibold text-foreground mb-2">
-                      {letterType === "to" ? "Please use my tooth to help…" : "The Tooth Fairy used it to help…"}
-                    </label>
-                    <textarea id="helpText" value={helpText} onChange={(e) => setHelpText(e.target.value)} rows={2} maxLength={300}
-                      placeholder={letterType === "to" ? "How should the Tooth Fairy use this quality?" : "What good did she do with it?"}
-                      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary leading-relaxed" />
-                    <p className="text-xs text-muted-foreground mt-1.5">Need an idea? Try one:</p>
-                    {exampleChips(letterType === "to" ? HELP_CAUSE_EXAMPLES : FAIRY_ACTION_EXAMPLES, setHelpText)}
-                  </div>
+                  <SentenceBlank
+                    title={letterType === "to" ? "What good should it do? Finish the sentence." : "What good did it do? Finish her sentence."}
+                    leadIn={letterType === "to" ? "Please use my tooth to help" : "I used a little of it to help"}
+                    after={letterType === "to" ? "." : occasion === "goodbye" ? " - one last spark, passed along." : " - a small spark, passed along."}
+                    value={helpText}
+                    onChange={setHelpText}
+                    finished={tidyHelp(helpText, firstName)}
+                    placeholder={letterType === "to" ? "a kid who needs a friend" : "a shy kid find the courage to speak up"}
+                    examples={letterType === "to" ? HELP_CAUSE_EXAMPLES : FAIRY_ACTION_EXAMPLES}
+                  />
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
