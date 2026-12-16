@@ -440,10 +440,9 @@ const LettersToTheToothFairy = () => {
                 <ShareableLetterCard
                   letterType={letterType!}
                   quality={submitted.quality}
+                  letterBody={submitted.personalBody}
                   reason={submitted.reason}
                   helpText={submitted.helpText}
-                  childFirstName={submitted.firstName}
-                  cityState={submitted.cityState}
                 />
 
                 <button type="button" onClick={resetForm} className="mt-10 text-sm text-primary hover:underline">

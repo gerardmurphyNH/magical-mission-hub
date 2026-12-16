@@ -42,6 +42,25 @@ export function storyParts(type: LetterType, body: string): StoryParts | null {
   return m ? { help: tidyClause(m[1]) } : null;
 }
 
+export interface StorySegment {
+  text: string;
+  /** The family's own words, as opposed to the template around them. */
+  own: boolean;
+}
+
+/**
+ * The whole stored story, split so the family's own words can be highlighted.
+ * Falls back to one plain segment for anything that doesn't match a template.
+ */
+export function storySegments(type: LetterType, body: string): StorySegment[] {
+  const m =
+    type === "to"
+      ? body.match(/^(.*? - because )(.+?)(\. Please use it to help )(.+?)(\. I hope it does some good.*)$/s)
+      : body.match(/^(.*?so I used a little of it to help )(.+?)( - a small spark, passed along.*)$/s);
+  if (!m) return [{ text: body, own: false }];
+  return m.slice(1).map((text, i) => ({ text, own: i % 2 === 1 }));
+}
+
 export interface WallStory {
   key: string;
   letterType: LetterType;
