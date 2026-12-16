@@ -39,7 +39,7 @@ const PAGES: Record<string, { title: string; blurb: string }> = {
   },
   "/what-does-the-tooth-fairy-do-with-teeth": {
     title: "What does the Tooth Fairy do with teeth?",
-    blurb: "What really happens after she collects them, and why she wants them.",
+    blurb: "Choose the quality in your tooth and see what she might do with it.",
   },
   "/first-tooth-what-to-do": {
     title: "First lost tooth: what to do next",

@@ -13,7 +13,7 @@ interface SentenceBlankProps {
   finished: string;
   /** A lowercase example that completes the sentence. */
   placeholder: string;
-  examples: string[];
+  examples: readonly string[];
 }
 
 /**
