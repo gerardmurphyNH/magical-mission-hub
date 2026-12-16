@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import PageSeo from "@/components/PageSeo";
 import LiteYouTube from "@/components/LiteYouTube";
+import YourToothPicker from "@/components/YourToothPicker";
 import { YOUTUBE_CHANNEL_URL, YOUTUBE_VIDEO_URL } from "@/lib/config";
 import { trackCTAClick, trackEvent } from "@/lib/analytics";
 
@@ -83,8 +84,8 @@ const WhatDoesTheToothFairyDo = () => {
   return (
     <div className="min-h-screen bg-background">
       <PageSeo
-        title="What Does the Tooth Fairy Do With Teeth? Inside Her Workshop"
-        description="Every lost tooth holds something a child grew, like courage or kindness. Few know what the Tooth Fairy does with it. The mystery is revealed in a short video."
+        title="What Does the Tooth Fairy Do With Teeth? See What Yours Does"
+        description="Choose the quality in your tooth, like bravery or kindness, and see what the Tooth Fairy might do with it. The mystery is revealed in a short video."
         canonical="https://wigglytoothworkshop.com/what-does-the-tooth-fairy-do-with-teeth"
         jsonLd={{
           "@context": "https://schema.org",
@@ -109,7 +110,7 @@ const WhatDoesTheToothFairyDo = () => {
             {
               "@type": "Article",
               datePublished: "2026-06-01",
-              dateModified: "2026-11-23",
+              dateModified: "2026-12-16",
               author: { "@type": "Organization", name: "Wiggly Tooth Workshop", url: "https://wigglytoothworkshop.com/" },
               headline: "What Does the Tooth Fairy Do With Teeth?",
               description:
@@ -173,11 +174,15 @@ const WhatDoesTheToothFairyDo = () => {
         </h1>
 
         <p className="text-muted-foreground text-lg leading-relaxed mb-6">
-          Every tooth a child loses holds something the Tooth Fairy needs — and what
-          she does with it is more meaningful than most people realize.
+          The Tooth Fairy looks for the good that grew inside each tooth, like bravery or
+          kindness, and passes it on to someone in the world who needs a little more of it.
+          The tooth was only keeping it safe. Choose what grew in yours to see where it
+          might go.
         </p>
 
-        <div className="my-8">
+        <YourToothPicker videoAnchorId="watch-the-short" />
+
+        <div id="watch-the-short" className="my-8 scroll-mt-24">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary mb-3 text-center">
             Watch: What Does the Tooth Fairy Actually Do With the Teeth?
           </p>

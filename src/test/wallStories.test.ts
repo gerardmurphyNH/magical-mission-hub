@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAnonymizedBody, EXAMPLE_STORIES, storyParts, storySegments, tidyHelp, tidyQuality, tidyReason } from "@/lib/wallStories";
+import { QUALITIES } from "@/lib/qualities";
 
 const own = (type: "to" | "from", body: string) => storySegments(type, body).filter((s) => s.own).map((s) => s.text);
 
@@ -57,5 +58,14 @@ describe("Wall stories", () => {
 
   it("shows anything unrecognised as it was stored", () => {
     expect(storySegments("to", "Something odd.")).toEqual([{ text: "Something odd.", own: false }]);
+  });
+});
+
+describe("quality examples", () => {
+  it("every example drops into a letter unchanged", () => {
+    for (const q of QUALITIES) {
+      expect(q.uses).toHaveLength(3);
+      for (const use of q.uses) expect(tidyHelp(use)).toBe(use);
+    }
   });
 });

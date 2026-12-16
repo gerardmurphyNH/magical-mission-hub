@@ -19,6 +19,7 @@ import { buildAnonymizedBody, tidyHelp, tidyQuality, tidyReason, withExamples } 
 import ShareableLetterCard from "@/components/ShareableLetterCard";
 import { submitLetter, fetchApprovedLetters, type PublicLetter, type LetterType } from "@/lib/letters";
 import { looksLikeStreetAddress, publicCity } from "@/lib/cityField";
+import { findQuality, QUALITIES } from "@/lib/qualities";
 import { joinWorkshop } from "@/lib/workshop";
 import { optInPrechecked } from "@/lib/consent";
 import {
@@ -33,11 +34,6 @@ import {
 
 const PAGE_URL = "https://wigglytoothworkshop.com/letters-to-the-tooth-fairy";
 const SITE_URL = "https://wigglytoothworkshop.com/";
-
-const QUALITIES = [
-  "Bravery", "Kindness", "Creativity", "Patience", "Curiosity",
-  "Generosity", "Honesty", "Perseverance", "Joy",
-];
 
 // Examples for the hardest blanks — shown as clickable chips, not required reading.
 const REASON_EXAMPLES = [
@@ -204,6 +200,14 @@ const LettersToTheToothFairy = () => {
     if (type === "from" || type === "to") {
       setLetterType(type);
       trackLetterTypeSelect(type);
+      // ?quality=... comes from the "your tooth" picker on the teeth page.
+      const fromPicker = (params.get("quality") ?? "").trim().slice(0, 60);
+      const known = findQuality(fromPicker);
+      if (known) setQuality(known.name);
+      else if (fromPicker) {
+        setUseCustom(true);
+        setCustomQuality(fromPicker);
+      }
       const occ = params.get("occasion");
       if (type === "from" && isOccasion(occ)) {
         setOccasion(occ);
@@ -504,7 +508,7 @@ const LettersToTheToothFairy = () => {
                       What quality is in the tooth?
                     </label>
                     <div className="flex flex-wrap gap-2">
-                      {QUALITIES.map((q) => (
+                      {QUALITIES.map(({ name: q }) => (
                         <button type="button" key={q} onClick={() => { setQuality(q); setUseCustom(false); }}
                           className={`px-3.5 py-1.5 rounded-full text-sm font-medium border transition-colors ${!useCustom && quality === q ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:border-primary/50"}`}>
                           {q}
@@ -543,7 +547,7 @@ const LettersToTheToothFairy = () => {
                     onChange={setHelpText}
                     finished={tidyHelp(helpText, firstName)}
                     placeholder={letterType === "to" ? "a kid who needs a friend" : "a shy kid find the courage to speak up"}
-                    examples={letterType === "to" ? HELP_CAUSE_EXAMPLES : FAIRY_ACTION_EXAMPLES}
+                    examples={letterType === "to" ? HELP_CAUSE_EXAMPLES : (!useCustom && findQuality(quality)?.uses) || FAIRY_ACTION_EXAMPLES}
                   />
 
                   <div className="grid sm:grid-cols-2 gap-4">
