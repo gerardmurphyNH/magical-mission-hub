@@ -61,7 +61,7 @@ const ToothFairyStory = () => {
             {
               "@type": "Article",
               datePublished: "2026-07-10",
-              dateModified: "2026-08-22",
+              dateModified: "2026-12-16",
               headline: "The Tooth Fairy Story",
               description:
                 "A warm, magical Tooth Fairy story for kids: a curious boy named Arlo discovers what the Tooth Fairy really does with the teeth she collects.",
@@ -308,7 +308,7 @@ const ToothFairyStory = () => {
 
       <RelatedPages
         from="/tooth-fairy-story"
-        links={["/watch", "/what-does-the-tooth-fairy-do-with-teeth", "/coloring-page", "/is-the-tooth-fairy-real", "/tooth-fairy-letter"]}
+        links={["/watch", "/what-does-the-tooth-fairy-do-with-teeth", "/coloring-page", "/is-the-tooth-fairy-real", "/tooth-fairy-letter", "/what-does-the-tooth-fairy-look-like"]}
       />
       <Footer />
     </div>

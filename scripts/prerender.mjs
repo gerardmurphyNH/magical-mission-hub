@@ -121,6 +121,28 @@ const visibleText = (html) =>
     .replace(/\s+/g, " ")
     .trim();
 
+// Every question and answer a page claims in its FAQPage JSON-LD must also be in
+// the page itself: Google requires it, and crawlers can't open an accordion.
+const letters = (s) =>
+  s
+    .replace(/&(?:#x27|#39|quot|amp|lt|gt|nbsp);/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+function missingFaqs(html) {
+  const text = letters(visibleText(html));
+  const missing = [];
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== "object") return;
+    if (node["@type"] === "Question") {
+      if (!text.includes(letters(node.name)) || !text.includes(letters(node.acceptedAnswer.text))) missing.push(node.name);
+    }
+    Object.values(node).forEach(walk);
+  };
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) walk(JSON.parse(json));
+  return missing;
+}
+
 const { render } = await import(pathToFileURL(SSR_ENTRY).href);
 
 const problems = [];
@@ -133,12 +155,18 @@ function check(route, body) {
   }
 }
 
+function checkFaqs(route, html) {
+  const missing = missingFaqs(html);
+  if (missing.length) problems.push(`${route}: FAQ in JSON-LD but not on the page: ${missing.join(" / ")}`);
+}
+
 let count = 0;
 
 // Homepage: keep index.html's own static head (meta + JSON-LD), add the body.
 {
   const body = await render("/");
   check("/", body);
+  checkFaqs("/", withBody(shellHtml, body));
   fs.writeFileSync(indexHtmlPath, withBody(shellHtml, body));
   count++;
 }
@@ -170,6 +198,7 @@ for (const [route, comp] of Object.entries(routes)) {
     continue;
   }
   check(route, body);
+  checkFaqs(route, body);
   // Write a FLAT file (route.html), not a directory (route/index.html).
   // A directory makes Netlify 301 /route -> /route/ while our canonicals say
   // /route (no slash) - Google flagged that canonical->redirect ping-pong as a

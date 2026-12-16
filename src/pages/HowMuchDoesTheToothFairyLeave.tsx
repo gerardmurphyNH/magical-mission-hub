@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import RelatedPages from "@/components/RelatedPages";
 import ToothFairyPoll from "@/components/ToothFairyPoll";
 import WallStrip from "@/components/WallStrip";
+import PageFaqs from "@/components/PageFaqs";
 import PageSeo from "@/components/PageSeo";
 import ToothFairyCalculator from "@/components/ToothFairyCalculator";
 import { YOUTUBE_CHANNEL_URL } from "@/lib/config";
@@ -13,7 +14,7 @@ import { trackCTAClick, trackEvent } from "@/lib/analytics";
 import { CURRENCIES, getRecommendedRange, type Currency } from "@/lib/toothFairySurvey";
 
 const DELTA_DENTAL_URL = "https://www.deltadental.com/about-us/press-center/2026-press-releases/the-tooth-fairy-gives-kids-a-raise/";
-const LAST_UPDATED = "October 23, 2026";
+const LAST_UPDATED = "December 16, 2026";
 
 function wholeAmount(currency: Currency, amount: number): string {
   return `${CURRENCIES[currency].symbol}${amount.toLocaleString("en-US")}`;
@@ -30,11 +31,19 @@ const AGE_ROWS = [
   { label: "10 and up", age: 11 },
 ];
 
+// Delta Dental's 2026 Original Tooth Fairy Poll, by US region.
+const REGION_ROWS = [
+  { region: "Northeast", average: "$6.45", change: "Up 41%" },
+  { region: "West", average: "$5.99", change: "Up 5%" },
+  { region: "South", average: "$5.89", change: "Up 3%" },
+  { region: "Midwest", average: "$5.27", change: "Up 52%" },
+];
+
 const CURRENCY_ORDER: Currency[] = ["USD", "CAD", "GBP", "EUR", "JPY"];
 
 const faqs = [
   {
-    question: "How much does the Tooth Fairy usually leave per tooth?",
+    question: "What is the going rate for the Tooth Fairy in 2026?",
     answer:
       "Delta Dental's 2026 Original Tooth Fairy Poll put the average US payout at $5.84 per tooth, up 17% from $5.01 in 2025. Many families round to a whole-dollar amount rather than paying $5.84 exactly, and give more for a first tooth or an older child. All of these are fine - consistency matters more than the exact amount.",
   },
@@ -43,6 +52,11 @@ const faqs = [
     answer:
       "Delta Dental's 2026 poll found a first tooth averaged $7.17, about 23% more than the average lost tooth. Our calculator suggests " +
       `${rangeText("USD", 8, true)} for a first tooth at ages 7 to 9 (${rangeText("USD", 5, true)} at 6 and under), rounded to amounts you can actually hand over.`,
+  },
+  {
+    question: "Is $20 too much for the Tooth Fairy to leave?",
+    answer:
+      "It's more than three times the 2026 US average of $5.84, so nobody needs to match it. Some families do leave $20 for a first tooth. Before you set that as the rate, remember there are 20 baby teeth: $20 each comes to $400, while the average rate comes to about $117.",
   },
   {
     question: "Should the first tooth get more than the rest?",
@@ -203,7 +217,7 @@ const HowMuchDoesTheToothFairyLeave = () => {
             {
               "@type": "Article",
               datePublished: "2026-06-01",
-              dateModified: "2026-10-23",
+              dateModified: "2026-12-16",
               author: { "@type": "Organization", name: "Wiggly Tooth Workshop", url: "https://wigglytoothworkshop.com/" },
               headline: "How Much Does the Tooth Fairy Leave?",
               description:
@@ -273,9 +287,9 @@ const HowMuchDoesTheToothFairyLeave = () => {
         </p>
 
         <div className="mb-8 p-5 rounded-2xl bg-primary/5 border border-primary/20">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary mb-2">
-            The short answer
-          </p>
+          <h2 className="font-display text-xl font-bold text-foreground mb-2">
+            The Tooth Fairy's going rate in 2026
+          </h2>
           <p className="text-foreground leading-relaxed">
             The average US Tooth Fairy payout in 2026 is <strong>$5.84 per tooth</strong>, and{" "}
             <strong>$7.17 for a first tooth</strong>, according to{" "}
@@ -324,6 +338,44 @@ const HowMuchDoesTheToothFairyLeave = () => {
                     <th scope="row" className="text-left p-3 font-medium text-foreground">{row.label}</th>
                     <td className="p-3 text-foreground">{rangeText("USD", row.age, false)}</td>
                     <td className="p-3 text-foreground">{rangeText("USD", row.age, true)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h2 className="font-display text-2xl font-bold text-foreground">
+            What is the going rate where you live?
+          </h2>
+          <p className="text-foreground leading-relaxed">
+            In the US, the Tooth Fairy is most generous in the Northeast, at $6.45 a tooth, and
+            most careful in the Midwest, at $5.27. These are{" "}
+            <a
+              href={DELTA_DENTAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              Delta Dental's 2026 averages
+            </a>{" "}
+            for a single tooth:
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border border-border rounded-lg overflow-hidden">
+              <caption className="sr-only">Average Tooth Fairy payout per tooth by US region in 2026</caption>
+              <thead className="bg-secondary/50">
+                <tr>
+                  <th scope="col" className="text-left p-3 font-semibold text-foreground">US region</th>
+                  <th scope="col" className="text-left p-3 font-semibold text-foreground">Average per tooth</th>
+                  <th scope="col" className="text-left p-3 font-semibold text-foreground">Since 2025</th>
+                </tr>
+              </thead>
+              <tbody>
+                {REGION_ROWS.map((row) => (
+                  <tr key={row.region} className="border-t border-border">
+                    <th scope="row" className="text-left p-3 font-medium text-foreground">{row.region}</th>
+                    <td className="p-3 text-foreground">{row.average}</td>
+                    <td className="p-3 text-foreground">{row.change}</td>
                   </tr>
                 ))}
               </tbody>
@@ -464,6 +516,8 @@ const HowMuchDoesTheToothFairyLeave = () => {
             .
           </p>
         </div>
+
+        <PageFaqs faqs={faqs} />
 
         <FilmCTA />
 

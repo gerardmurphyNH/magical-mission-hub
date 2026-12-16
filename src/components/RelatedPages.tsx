@@ -65,6 +65,10 @@ const PAGES: Record<string, { title: string; blurb: string }> = {
     title: "Read the Tooth Fairy story",
     blurb: "A curious boy discovers what she really does with lost teeth.",
   },
+  "/what-does-the-tooth-fairy-look-like": {
+    title: "What does the Tooth Fairy look like?",
+    blurb: "Meet CeCe, and see how families around the world picture her.",
+  },
   "/watch": {
     title: "Watch the short film",
     blurb: "The Tooth Fairy's Secret Workshop, about four minutes, free to watch.",

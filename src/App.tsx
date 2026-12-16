@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { VirtueProvider } from "@/context/VirtueContext";
 import ScrollToTop from "@/components/ScrollToTop";
+import KeepFieldInView from "@/components/KeepFieldInView";
 
 // Route-level code splitting: each page loads its own chunk on first visit
 // instead of every page's JS shipping on every single page load. The single
@@ -50,6 +51,7 @@ export const AppShell = () => (
         <Toaster />
         <Sonner />
         <ScrollToTop />
+        <KeepFieldInView />
         {/* data-prerender-fallback lets the build detect a route that was still suspended when rendered */}
         <Suspense fallback={<div data-prerender-fallback className="min-h-screen bg-background" />}>
           <Routes>

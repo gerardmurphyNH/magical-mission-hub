@@ -99,7 +99,7 @@ const FirstToothWhatToDo = () => {
             {
               "@type": "Article",
               datePublished: "2026-06-01",
-              dateModified: "2026-10-23",
+              dateModified: "2026-12-16",
               headline: "Your Child's First Lost Tooth: What Happens Next",
               url: "https://wigglytoothworkshop.com/first-tooth-what-to-do",
               author: { "@type": "Organization", name: "Wiggly Tooth Workshop" },
@@ -314,7 +314,7 @@ const FirstToothWhatToDo = () => {
         </main>
         <RelatedPages
           from="/first-tooth-what-to-do"
-          links={["/first-tooth-tradition", "/how-much-does-the-tooth-fairy-leave", "/tooth-fairy-letter", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real"]}
+          links={["/first-tooth-tradition", "/how-much-does-the-tooth-fairy-leave", "/tooth-fairy-letter", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real", "/for-parents"]}
         />
         <Footer />
       </div>

@@ -351,7 +351,7 @@ const ColoringPage = () => {
       </main>
       <RelatedPages
         from="/coloring-page"
-        links={["/tooth-fairy-printables", "/tooth-fairy-letter", "/first-tooth-tradition"]}
+        links={["/tooth-fairy-printables", "/tooth-fairy-letter", "/what-does-the-tooth-fairy-look-like"]}
       />
       <Footer />
     </div>

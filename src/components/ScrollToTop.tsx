@@ -10,6 +10,13 @@ const ScrollToTop = () => {
       let findAttempts = 0;
       let settleChecks = 0;
       let timer: ReturnType<typeof setTimeout>;
+      // Once the person touches, scrolls or starts typing, the page is theirs:
+      // stop nudging, or it drags them back to the section they left.
+      const handsOff = ["touchstart", "wheel", "keydown", "focusin"] as const;
+      const stop = () => {
+        clearTimeout(timer);
+        handsOff.forEach((e) => window.removeEventListener(e, stop));
+      };
 
       // Two problems to cover: the target section may not be in the DOM yet
       // if its route is still loading its lazy chunk (e.g. navigating to
@@ -33,10 +40,13 @@ const ScrollToTop = () => {
         if (settleChecks < 15) {
           settleChecks += 1;
           timer = setTimeout(tryScroll, 200);
+        } else {
+          stop();
         }
       };
+      handsOff.forEach((e) => window.addEventListener(e, stop, { passive: true }));
       tryScroll();
-      return () => clearTimeout(timer);
+      return stop;
     }
     window.scrollTo(0, 0);
   }, [pathname, hash]);

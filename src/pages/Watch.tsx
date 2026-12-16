@@ -347,7 +347,7 @@ const Watch = () => {
 
       <RelatedPages
         from="/watch"
-        links={["/tooth-fairy-story", "/what-does-the-tooth-fairy-do-with-teeth", "/is-the-tooth-fairy-real"]}
+        links={["/tooth-fairy-story", "/what-does-the-tooth-fairy-do-with-teeth", "/what-does-the-tooth-fairy-look-like"]}
       />
       <Footer />
     </div>
