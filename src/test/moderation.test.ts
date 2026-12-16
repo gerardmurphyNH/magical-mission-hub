@@ -159,7 +159,7 @@ describe("moderate-letter: two-step approval", () => {
 });
 
 describe("submit-letter: moderator email shows the wall opt-in", () => {
-  const submit = (wallOptIn: boolean) => {
+  const submit = (wallOptIn: boolean, cityState?: string) => {
     process.env.RESEND_API_KEY = "re_test";
     return submitLetter(
       new Request("https://example.test/.netlify/functions/submit-letter", {
@@ -171,6 +171,7 @@ describe("submit-letter: moderator email shows the wall opt-in", () => {
           quality: "Kindness",
           parentConsent: true,
           wallOptIn,
+          cityState,
           socialFeatureConsent: false,
         }),
       }),
@@ -189,5 +190,16 @@ describe("submit-letter: moderator email shows the wall opt-in", () => {
   it("flags an opted-in family in the email", async () => {
     expect((await submit(true)).status).toBe(200);
     expect(db.emails[0].html).toContain("family opted in");
+  });
+
+  it("drops a street address but still saves the letter", async () => {
+    expect((await submit(true, "5500 country valley road")).status).toBe(200);
+    expect(db.letters.get("new-id")?.city_state).toBeNull();
+    expect(db.emails[0].html).not.toContain("5500");
+  });
+
+  it("keeps a normal city", async () => {
+    expect((await submit(true, " Dedham, MA ")).status).toBe(200);
+    expect(db.letters.get("new-id")?.city_state).toBe("Dedham, MA");
   });
 });

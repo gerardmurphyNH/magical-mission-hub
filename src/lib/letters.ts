@@ -1,3 +1,4 @@
+import { publicCity } from "@/lib/cityField";
 import { supabase } from "@/lib/supabase";
 
 export type LetterType = "to" | "from";
@@ -46,7 +47,8 @@ export async function fetchApprovedLetters(limit = 60): Promise<PublicLetter[]> 
     .order("approved_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
-  return data ?? [];
+  // Belt and braces for rows stored before the form blocked addresses.
+  return (data ?? []).map((l) => ({ ...l, city_state: publicCity(l.city_state) }));
 }
 
 /**

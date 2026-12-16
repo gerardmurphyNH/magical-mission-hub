@@ -1,6 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { Resend } from "resend";
 import { supabaseAdmin, moderationLink, siteUrl, jsonResponse } from "./_shared.mts";
+import { publicCity } from "../../src/lib/cityField.ts";
 
 interface LetterPayload {
   letterType: "to" | "from";
@@ -101,7 +102,9 @@ export default async (req: Request): Promise<Response> => {
       help_cause: body.helpCause?.trim() || null,
       fairy_action: body.fairyAction?.trim() || null,
       child_first_name: body.childFirstName?.trim() || null,
-      city_state: body.cityState?.trim() || null,
+      // Shown on the public Wall: anything that looks like a street address is
+      // dropped, and the letter is still saved. The form explains it up front.
+      city_state: publicCity(body.cityState),
       parent_email: body.parentEmail?.trim() || null,
       parent_consent: true,
       wall_opt_in: body.wallOptIn !== false,

@@ -18,6 +18,7 @@ import SentenceBlank from "@/components/SentenceBlank";
 import { buildAnonymizedBody, tidyHelp, tidyQuality, tidyReason, withExamples } from "@/lib/wallStories";
 import ShareableLetterCard from "@/components/ShareableLetterCard";
 import { submitLetter, fetchApprovedLetters, type PublicLetter, type LetterType } from "@/lib/letters";
+import { looksLikeStreetAddress, publicCity } from "@/lib/cityField";
 import { joinWorkshop } from "@/lib/workshop";
 import { optInPrechecked } from "@/lib/consent";
 import {
@@ -259,6 +260,10 @@ const LettersToTheToothFairy = () => {
     if (letterType === "to" && reason.trim().length < 2) return setError("Please fill in why this quality is there.");
     if (email.trim() && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim())) {
       return setError("Please check your email address, or leave it blank.");
+    }
+    if (looksLikeStreetAddress(cityState)) {
+      trackLetterSubmitError(letterType, "street_address");
+      return setError("Please use just your city and state or country, not a street address. It can appear on the public Wall.");
     }
     if (!consent) return setError("Please confirm you're a parent or guardian sharing on your child's behalf.");
     if (Date.now() - mountedAt.current < 2500) return setError("Please take a moment to fill in your letter.");
@@ -554,10 +559,18 @@ const LettersToTheToothFairy = () => {
                       <label htmlFor="cityState" className="block font-display font-semibold text-foreground mb-2">
                         City & state/country <span className="font-normal text-muted-foreground text-sm">(optional)</span>
                       </label>
-                      <input id="cityState" type="text" value={cityState} onChange={(e) => setCityState(e.target.value)} maxLength={80}
+                      <input id="cityState" type="text" aria-describedby="cityHelp" value={cityState} onChange={(e) => setCityState(e.target.value)} maxLength={80}
                         placeholder="e.g. Dedham, MA or London, England"
                         className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary" />
-                      <p className="text-xs text-muted-foreground mt-1">Shown with your story on the Wall, if you add it there.</p>
+                      {looksLikeStreetAddress(cityState) ? (
+                        <p id="cityHelp" className="text-xs text-destructive mt-1" role="alert">
+                          That looks like a street address. Please use just your city and state or country.
+                        </p>
+                      ) : (
+                        <p id="cityHelp" className="text-xs text-muted-foreground mt-1">
+                          Shown with your story on the Wall, if you add it there. Never your street address.
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -602,7 +615,7 @@ const LettersToTheToothFairy = () => {
                           </span>
                           <span className="block text-sm text-foreground/80 mt-1">
                             Other families see the quality and the good it did
-                            {cityState.trim() ? `, with "${cityState.trim()}"` : ""}. Never your
+                            {publicCity(cityState) ? `, with "${publicCity(cityState)}"` : ""}. Never your
                             child's name or your email, and a person at the Workshop reads every
                             story before it goes up.
                           </span>
@@ -614,7 +627,7 @@ const LettersToTheToothFairy = () => {
                             How it will look on the Wall
                           </p>
                           <StoryCard
-                            story={{ key: "preview", letterType, quality: resolvedQuality, body: wallPreview, cityState: cityState.trim() || null }}
+                            story={{ key: "preview", letterType, quality: resolvedQuality, body: wallPreview, cityState: publicCity(cityState) }}
                           />
                         </div>
                       )}
