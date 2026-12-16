@@ -1,12 +1,12 @@
-import { storyParts, type WallStory } from "@/lib/wallStories";
+import { storyParts, storySegments, type WallStory } from "@/lib/wallStories";
 
 /**
- * One Wall of Stories card. Shows only what's unique to the family (the
- * child's reason and the good it did), not the full template letter, which
- * is identical from story to story.
+ * One Wall of Stories card. By default it shows the whole letter (anonymous:
+ * no name is ever stored), with the family's own words highlighted so they
+ * stand out from the template text that every letter shares. `compact` shows
+ * only those words, for the short Wall strip on other pages.
  */
-const StoryCard = ({ story }: { story: WallStory }) => {
-  const parts = storyParts(story.letterType, story.body);
+const StoryCard = ({ story, compact = false }: { story: WallStory; compact?: boolean }) => {
   const fromFairy = story.letterType === "from";
 
   return (
@@ -22,30 +22,68 @@ const StoryCard = ({ story }: { story: WallStory }) => {
         )}
       </div>
 
-      {parts ? (
-        <div className="flex-1 space-y-2">
-          {parts.reason && (
-            <blockquote className="font-display text-lg text-foreground leading-snug">
-              &ldquo;It&rsquo;s in there because {parts.reason}.&rdquo;
-            </blockquote>
-          )}
-          <p className={parts.reason ? "text-foreground/75 leading-relaxed" : "font-display text-lg text-foreground leading-snug"}>
-            {fromFairy ? (
-              <>&ldquo;I used a little of it to help {parts.help}.&rdquo;</>
-            ) : (
-              <>Please use it to help {parts.help}.</>
-            )}
-          </p>
-        </div>
+      {compact ? (
+        <>
+          <CompactStory story={story} />
+          <figcaption className="text-sm text-muted-foreground mt-3">
+            {fromFairy ? "The Tooth Fairy, writing back" : "A child, to the Tooth Fairy"}
+            {story.cityState && <span className="italic"> · {story.cityState}</span>}
+          </figcaption>
+        </>
       ) : (
-        <blockquote className="text-foreground/80 leading-relaxed flex-1">&ldquo;{story.body}&rdquo;</blockquote>
+        <FullLetter story={story} />
       )}
-
-      <figcaption className="text-sm text-muted-foreground mt-3">
-        {fromFairy ? "The Tooth Fairy, writing back" : "A child, to the Tooth Fairy"}
-        {story.cityState && <span className="italic"> · {story.cityState}</span>}
-      </figcaption>
     </figure>
+  );
+};
+
+const FullLetter = ({ story }: { story: WallStory }) => {
+  const fromFairy = story.letterType === "from";
+  const city = story.cityState ? <span className="italic">{story.cityState}</span> : null;
+  return (
+    <>
+      <blockquote className="flex-1 text-foreground/80 leading-relaxed space-y-2">
+        <p className="text-foreground">{fromFairy ? "Dear friend," : "Dear Tooth Fairy,"}</p>
+        <p>
+          {storySegments(story.letterType, story.body).map((seg, i) =>
+            seg.own ? (
+              <span key={i} className="text-foreground font-semibold">
+                {seg.text}
+              </span>
+            ) : (
+              <span key={i}>{seg.text}</span>
+            ),
+          )}
+        </p>
+        <p className="text-foreground">{fromFairy ? "With love, the Tooth Fairy" : "Love,"}</p>
+      </blockquote>
+      <figcaption className="text-sm text-muted-foreground mt-1">
+        {fromFairy
+          ? city ? <>Written to a child in {city}</> : "Written to a child who lost a tooth"
+          : city ? <>A child in {city}</> : "A child who lost a tooth"}
+      </figcaption>
+    </>
+  );
+};
+
+const CompactStory = ({ story }: { story: WallStory }) => {
+  const parts = storyParts(story.letterType, story.body);
+  if (!parts) return <blockquote className="text-foreground/80 leading-relaxed flex-1">&ldquo;{story.body}&rdquo;</blockquote>;
+  return (
+    <div className="flex-1 space-y-2">
+      {parts.reason && (
+        <blockquote className="font-display text-lg text-foreground leading-snug">
+          &ldquo;It&rsquo;s in there because {parts.reason}.&rdquo;
+        </blockquote>
+      )}
+      <p className={parts.reason ? "text-foreground/75 leading-relaxed" : "font-display text-lg text-foreground leading-snug"}>
+        {story.letterType === "from" ? (
+          <>&ldquo;I used a little of it to help {parts.help}.&rdquo;</>
+        ) : (
+          <>Please use it to help {parts.help}.</>
+        )}
+      </p>
+    </div>
   );
 };
 

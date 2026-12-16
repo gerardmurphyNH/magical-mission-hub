@@ -43,7 +43,7 @@ const WallStrip = ({ from }: { from: string }) => {
         {stories && (
           <div className="grid md:grid-cols-3 gap-4 mb-8">
             {stories.map((s) => (
-              <StoryCard key={s.key} story={s} />
+              <StoryCard key={s.key} story={s} compact />
             ))}
           </div>
         )}

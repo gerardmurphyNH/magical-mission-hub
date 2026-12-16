@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Download, FileText, Image as ImageIcon } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import type { LetterType } from "@/lib/letters";
+import { usePrerenderedPng } from "@/hooks/usePrerenderedPng";
+import { errorName, isAbort, isTouchDevice, saveFile } from "@/lib/saveFile";
 
 interface LetterheadGeneratorProps {
   letterType: LetterType;
@@ -33,6 +35,9 @@ const LetterheadGenerator = ({ letterType, letterBody, childFirstName, occasion 
   // the body text in small steps until everything fits, never below 11px.
   const [bodyFontSize, setBodyFontSize] = useState(15);
   const [error, setError] = useState<string | null>(null);
+  /** Shown when a phone won't save the file: press and hold the picture instead. */
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
 
   const paragraphs = letterBody.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
   const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -50,58 +55,94 @@ const LetterheadGenerator = ({ letterType, letterBody, childFirstName, occasion 
     setBodyFontSize(size);
   }, [letterBody]);
 
-  const renderPng = async (): Promise<string | null> => {
-    const node = pageRef.current;
-    if (!node) return null;
-    const { toPng } = await import("html-to-image");
-    // 2x the on-screen width gets us a crisp ~1700px-wide print-resolution capture.
-    const pixelRatio = Math.max(2, 1700 / node.offsetWidth);
-    return toPng(node, { pixelRatio, cacheBust: true, backgroundColor: "#FBF9FF" });
-  };
+  // Built before anyone taps, so the phone's share sheet (Save Image, Save to
+  // Files, Print) can open straight from the tap. ~1700px wide for printing.
+  const getPng = usePrerenderedPng(
+    pageRef,
+    () => ({ pixelRatio: Math.max(2, 1700 / (pageRef.current?.offsetWidth || 480)), backgroundColor: "#FBF9FF" }),
+    [letterBody, bodyFontSize],
+  );
 
-  const handleDownloadJpg = async () => {
-    setError(null);
-    setBusy("jpg");
-    try {
-      const dataUrl = await renderPng();
-      if (!dataUrl) return;
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `letter-${letterType}-the-tooth-fairy.png`;
-      a.click();
-      trackEvent("letterhead_download", { letter_type: letterType, file_type: "image", occasion: occasion ?? "standard" });
-    } catch {
-      setError("Couldn't create the image. Please try again.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleDownloadPdf = async () => {
-    setError(null);
-    setBusy("pdf");
-    try {
-      const dataUrl = await renderPng();
-      if (!dataUrl) return;
-      const { jsPDF } = await import("jspdf");
-      const doc = new jsPDF({ orientation: "portrait", unit: "in", format: "letter" });
-      const img = new Image();
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error("image load failed"));
-        img.src = dataUrl;
+  // The PDF is built from that same picture, ahead of time for the same reason.
+  const pdfRef = useRef<{ key: string; promise: Promise<Blob> } | null>(null);
+  const getPdf = () => {
+    const key = `${letterBody}|${bodyFontSize}`;
+    if (pdfRef.current?.key !== key) {
+      const promise = getPng().then(async (png) => {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result as string);
+          r.onerror = () => reject(r.error);
+          r.readAsDataURL(png);
+        });
+        const img = new Image();
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error("image load failed"));
+          img.src = dataUrl;
+        });
+        const { jsPDF } = await import("jspdf");
+        const doc = new jsPDF({ orientation: "portrait", unit: "in", format: "letter" });
+        // Fit the capture to a full 8.5x11 page, preserving aspect ratio.
+        const pageW = 8.5, pageH = 11;
+        const imgRatio = img.width / img.height;
+        let w = pageW, h = pageW / imgRatio;
+        if (h > pageH) { h = pageH; w = pageH * imgRatio; }
+        // JPEG inside the PDF: ~1 MB instead of ~11 MB for the PNG, which
+        // matters when it's being saved or sent from a phone.
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.getContext("2d")!.drawImage(img, 0, 0);
+        doc.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", (pageW - w) / 2, (pageH - h) / 2, w, h);
+        return doc.output("blob");
       });
-      // Fit the capture to a full 8.5x11 page, preserving aspect ratio.
-      const pageW = 8.5, pageH = 11;
-      const imgRatio = img.width / img.height;
-      let w = pageW, h = pageW / imgRatio;
-      if (h > pageH) { h = pageH; w = pageH * imgRatio; }
-      const x = (pageW - w) / 2, y = (pageH - h) / 2;
-      doc.addImage(dataUrl, "PNG", x, y, w, h);
-      doc.save(`letter-${letterType}-the-tooth-fairy.pdf`);
-      trackEvent("letterhead_download", { letter_type: letterType, file_type: "pdf", occasion: occasion ?? "standard" });
-    } catch {
-      setError("Couldn't create the PDF. Please try again.");
+      promise.catch(() => {
+        pdfRef.current = null;
+      });
+      pdfRef.current = { key, promise };
+    }
+    return pdfRef.current.promise;
+  };
+  useEffect(() => {
+    const t = setTimeout(() => getPdf().catch(() => {}), 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [letterBody, bodyFontSize]);
+
+  useEffect(() => () => {
+    if (fallbackUrl) URL.revokeObjectURL(fallbackUrl);
+  }, [fallbackUrl]);
+
+  const baseName = `letter-${letterType}-the-tooth-fairy`;
+  const occasionLabel = occasion ?? "standard";
+
+  const handleDownload = async (kind: "pdf" | "jpg") => {
+    setError(null);
+    setNote(null);
+    setBusy(kind);
+    let png: Blob | null = null;
+    try {
+      const file =
+        kind === "pdf"
+          ? new File([await getPdf()], `${baseName}.pdf`, { type: "application/pdf" })
+          : new File([(png = await getPng())], `${baseName}.png`, { type: "image/png" });
+      const method = await saveFile(file);
+      trackEvent("letterhead_download", { letter_type: letterType, file_type: kind === "pdf" ? "pdf" : "image", occasion: occasionLabel, method });
+    } catch (e) {
+      if (isAbort(e)) return;
+      trackEvent("letterhead_download_error", { letter_type: letterType, file_type: kind === "pdf" ? "pdf" : "image", error: errorName(e) });
+      if (isTouchDevice()) {
+        try {
+          png = png ?? (await getPng());
+          setFallbackUrl(URL.createObjectURL(png));
+          setNote("Press and hold the letter below, then choose Save to Photos (or Download image). You can print it from Photos.");
+          return;
+        } catch {
+          /* fall through to the error */
+        }
+      }
+      setError(kind === "pdf" ? "Couldn't create the PDF. Please try again." : "Couldn't create the image. Please try again.");
     } finally {
       setBusy(null);
     }
@@ -146,7 +187,7 @@ const LetterheadGenerator = ({ letterType, letterBody, childFirstName, occasion 
       <div className="flex flex-wrap justify-center gap-3">
         <button
           type="button"
-          onClick={handleDownloadPdf}
+          onClick={() => handleDownload("pdf")}
           disabled={busy !== null}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
@@ -155,7 +196,7 @@ const LetterheadGenerator = ({ letterType, letterBody, childFirstName, occasion 
         </button>
         <button
           type="button"
-          onClick={handleDownloadJpg}
+          onClick={() => handleDownload("jpg")}
           disabled={busy !== null}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary text-secondary-foreground text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
@@ -166,7 +207,15 @@ const LetterheadGenerator = ({ letterType, letterBody, childFirstName, occasion 
       <p className="text-xs text-muted-foreground text-center max-w-xs">
         Print at home on standard letter paper{childFirstName ? ` for ${childFirstName}` : ""}, or keep the digital copy as a keepsake.
       </p>
+      {note && <p className="text-sm text-foreground text-center max-w-sm" role="status">{note}</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
+      {fallbackUrl && (
+        <img
+          src={fallbackUrl}
+          alt="Your Tooth Fairy letter as a picture. Press and hold to save it."
+          className="w-full max-w-[480px] rounded-lg border border-border"
+        />
+      )}
     </div>
   );
 };
